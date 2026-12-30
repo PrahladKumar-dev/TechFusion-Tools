@@ -1,5 +1,5 @@
 
-const API = "/api";
+const API = "https://techfusion-tools.onrender.com/api";;
 const TOKEN_KEY = "techfusion_admin_token";
 
 const $ = (selector) => document.querySelector(selector);
