@@ -761,3 +761,30 @@
   object-fit: contain;
   display: block;
 }
+
+/* Header logo bottom clipping fix */
+@media (min-width: 901px) {
+  .nav-wrap {
+    min-height: 70px !important;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .brand-animated {
+    height: 61px;
+    overflow: visible;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-wrap {
+    min-height: 68px !important;
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .brand-animated {
+    height: 58px;
+    overflow: visible;
+  }
+}
