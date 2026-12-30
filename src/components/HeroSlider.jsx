@@ -34,7 +34,7 @@ const heroSlides = [
     image: "/assets/hero/pic 4.png",
     alt: "Digital inspection microscopes",
     eyebrow: "SEE EVERY DETAIL",
-    titleStart: "CLEARER VIEWS.",
+    titleStart: "SEE EVERY DETAIL.",
     titleAccent: "BETTER WORK.",
     description:
       "Inspect circuit boards and tiny components with digital microscopes and visual inspection tools made for precision work.",
