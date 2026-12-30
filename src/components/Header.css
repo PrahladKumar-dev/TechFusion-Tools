@@ -1,0 +1,757 @@
+
+/* =========================================
+   TECHFUSION TOOLS — PREMIUM HEADER
+========================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  isolation: isolate;
+  background: linear-gradient(
+    105deg,
+    #ffffff 0%,
+    #fffdfb 48%,
+    #fff5ec 100%
+  );
+  border-bottom: 1px solid rgba(255, 103, 15, 0.18);
+  box-shadow: 0 4px 18px rgba(25, 38, 55, 0.06);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 102, 14, 0.11) 1px,
+    transparent 1.3px
+  );
+  background-size: 20px 20px;
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    transparent 20%,
+    #000 60%,
+    #000
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    transparent 20%,
+    #000 60%,
+    #000
+  );
+}
+
+/* =========================================
+   HEADER LAYOUT
+========================================= */
+
+.nav-wrap {
+  width: min(1460px, calc(100% - 44px));
+  min-height: 76px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+/* =========================================
+   LOGO CONTAINER
+========================================= */
+
+.brand-animated {
+  position: relative;
+  display: block;
+  flex: 0 0 198px;
+  width: 198px;
+  height: 61px;
+  overflow: hidden;
+  isolation: isolate;
+  flex-shrink: 0;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+}
+
+.brand-animated span {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.brand-animated img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* =========================================
+   LOGO EMBLEM
+========================================= */
+
+.brand-emblem {
+  z-index: 2;
+  left: 0;
+  top: 2px;
+  width: 65px;
+  height: 57px;
+  opacity: 0;
+  transform: translateX(-65px);
+  animation: emblemEnter 0.7s ease 0.1s forwards;
+}
+
+/* =========================================
+   TECHFUSION WORDMARK
+========================================= */
+
+.brand-wordmark {
+  z-index: 3;
+  left: 37px;
+  top: 17px;
+  width: 159px;
+  height: 30px;
+  clip-path: inset(0 100% 0 0);
+  animation: wordmarkReveal 0.85s ease 0.35s forwards;
+}
+
+/* =========================================
+   TOOLS WORDMARK
+========================================= */
+
+.brand-tools {
+  z-index: 4;
+  left: 70px;
+  top: 36px;
+  width: 91px;
+  height: 18px;
+  opacity: 0;
+  transform: translateY(4px);
+  animation: toolsRise 0.5s ease 0.95s forwards;
+}
+
+/* =========================================
+   LOGO ANIMATIONS
+========================================= */
+
+@keyframes emblemEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-65px);
+  }
+
+  75% {
+    opacity: 1;
+    transform: translateX(1px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes wordmarkReveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes toolsRise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   ACCESSIBLE HIDDEN TEXT
+========================================= */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* =========================================
+   DESKTOP NAVIGATION
+========================================= */
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(12px, 1.45vw, 21px);
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+/* Navigation links and buttons */
+
+.desktop-nav a:not(.admin-link),
+.desktop-nav .nav-section-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: #24344d;
+  text-decoration: none;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+/* Orange underline */
+
+.desktop-nav a:not(.admin-link)::after,
+.desktop-nav .nav-section-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #ff922e, #ff5100);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+.desktop-nav a:not(.admin-link):hover,
+.desktop-nav .nav-section-link:hover {
+  color: #f45d00;
+}
+
+.desktop-nav a:not(.admin-link):hover::after,
+.desktop-nav .nav-section-link:hover::after {
+  transform: scaleX(1);
+}
+
+.desktop-nav .nav-section-link:focus-visible,
+.desktop-nav a:focus-visible {
+  outline: 2px solid #ff8b24;
+  outline-offset: 5px;
+  border-radius: 3px;
+}
+
+/* =========================================
+   ADMIN BUTTON
+========================================= */
+
+.desktop-nav .admin-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-left: 5px;
+  padding: 12px 19px;
+  border: 1px solid rgba(255, 120, 35, 0.55);
+  border-radius: 11px;
+  color: #ffffff;
+  background: linear-gradient(
+    120deg,
+    #ff8b24,
+    #ff650d 65%,
+    #f64a00
+  );
+  box-shadow: 0 5px 13px rgba(255, 96, 10, 0.17);
+  font-size: 13px;
+  font-weight: 850;
+  text-decoration: none;
+  transition:
+    background 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.desktop-nav .admin-link::after {
+  display: none;
+}
+
+.desktop-nav .admin-link:hover {
+  color: #ffffff;
+  background: linear-gradient(120deg, #ff9c3e, #ff5b05);
+  box-shadow: 0 8px 20px rgba(255, 96, 10, 0.25);
+  transform: translateY(-2px);
+}
+
+.desktop-nav .admin-link span {
+  font-size: 16px;
+}
+
+/* =========================================
+   MOBILE MENU BUTTON
+========================================= */
+
+.mobile-menu {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffd0ad;
+  background: #ffffff;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: 20px;
+  line-height: 1;
+  color: #f45d00;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+.mobile-menu:hover {
+  color: #ffffff;
+  border-color: #ff650e;
+  background: #ff650e;
+  transform: rotate(3deg);
+}
+
+/* =========================================
+   LAPTOP RESPONSIVE
+========================================= */
+
+@media (max-width: 1150px) {
+  .nav-wrap {
+    width: calc(100% - 30px);
+    min-height: 70px;
+    gap: 10px;
+  }
+
+  .brand-animated {
+    flex-basis: 184px;
+    width: 184px;
+    height: 58px;
+  }
+
+  .brand-emblem {
+    width: 61px;
+    height: 54px;
+  }
+
+  .brand-wordmark {
+    left: 34px;
+    top: 16px;
+    width: 148px;
+    height: 28px;
+  }
+
+  .brand-tools {
+    left: 65px;
+    top: 34px;
+    width: 85px;
+    height: 17px;
+  }
+
+  .desktop-nav {
+    gap: 11px;
+  }
+
+  .desktop-nav a:not(.admin-link),
+  .desktop-nav .nav-section-link {
+    font-size: 12.5px;
+  }
+
+  .desktop-nav .admin-link {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+}
+
+/* =========================================
+   TABLET AND MOBILE
+========================================= */
+
+@media (max-width: 900px) {
+  .nav-wrap {
+    width: calc(100% - 26px);
+    min-height: 68px;
+    gap: 10px;
+  }
+
+  .brand-animated {
+    flex-basis: 174px;
+    width: 174px;
+    height: 56px;
+  }
+
+  .brand-emblem {
+    width: 59px;
+    height: 52px;
+  }
+
+  .brand-wordmark {
+    left: 31px;
+    top: 15px;
+    width: 140px;
+    height: 27px;
+  }
+
+  .brand-tools {
+    left: 62px;
+    top: 33px;
+    width: 81px;
+    height: 16px;
+  }
+
+  .mobile-menu {
+    display: inline-flex;
+  }
+
+  .desktop-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 12px 20px 20px;
+    background: rgba(255, 255, 255, 0.98);
+    border-top: 1px solid #ffe0cc;
+    box-shadow: 0 15px 30px rgba(24, 40, 58, 0.12);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+
+  .desktop-nav.nav-open {
+    display: flex;
+    animation: menuReveal 0.25s ease;
+  }
+
+  @keyframes menuReveal {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .desktop-nav a:not(.admin-link),
+  .desktop-nav .nav-section-link {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 13px 12px;
+    border-bottom: 1px solid #f7e8dd;
+    font-size: 14px;
+    text-align: left;
+  }
+
+  .desktop-nav a:not(.admin-link)::after,
+  .desktop-nav .nav-section-link::after {
+    display: none;
+  }
+
+  .desktop-nav a:not(.admin-link):hover,
+  .desktop-nav .nav-section-link:hover {
+    padding-left: 17px;
+    border-radius: 7px;
+    background: #fff5ed;
+  }
+
+  .desktop-nav .admin-link {
+    justify-content: center;
+    margin: 10px 0 0;
+    padding: 13px 14px;
+  }
+}
+
+/* =========================================
+   SMALL PHONES
+========================================= */
+
+@media (max-width: 420px) {
+  .nav-wrap {
+    width: calc(100% - 20px);
+    min-height: 64px;
+    gap: 6px;
+  }
+
+  .brand-animated {
+    flex-basis: 164px;
+    width: 164px;
+    height: 53px;
+  }
+
+  .brand-emblem {
+    width: 55px;
+    height: 49px;
+  }
+
+  .brand-wordmark {
+    left: 29px;
+    top: 14px;
+    width: 132px;
+    height: 25px;
+  }
+
+  .brand-tools {
+    left: 58px;
+    top: 31px;
+    width: 77px;
+    height: 16px;
+  }
+
+  .mobile-menu {
+    width: 39px;
+    height: 39px;
+    padding: 7px 9px;
+    font-size: 19px;
+  }
+
+  .desktop-nav {
+    padding: 10px 14px 16px;
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-emblem,
+  .brand-wordmark,
+  .brand-tools {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+
+  .desktop-nav a,
+  .desktop-nav .nav-section-link,
+  .desktop-nav .admin-link,
+  .mobile-menu {
+    transition: none;
+  }
+
+  .desktop-nav.nav-open {
+    animation: none;
+  }
+}
+
+
+/* Remove Admin button from header on desktop and mobile */
+
+.desktop-nav .admin-link {
+  display: none !important;
+}
+
+/* =========================================
+   PREMIUM DARK ANIMATED HEADER PATTERN
+========================================= */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(
+    110deg,
+    #fffdf9 0%,
+    #fff8f1 55%,
+    #fff3e9 100%
+  );
+  border-bottom: 1px solid #eee0d5;
+  box-shadow: 0 4px 18px rgba(20, 39, 63, 0.07);
+}
+
+/* Moving navy dotted texture */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(20, 39, 63, 0.30) 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 101, 14, 0.22) 1px, transparent 1.7px);
+  background-size: 25px 25px, 38px 38px;
+  background-position: 0 0, 12px 12px;
+  opacity: 0.65;
+  animation: darkDotsFlow 16s linear infinite;
+}
+
+/* Animated diagonal navy and orange lines */
+.site-header::after {
+  content: "";
+  position: absolute;
+  inset: -150% -50%;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    120deg,
+    transparent 0px,
+    transparent 85px,
+    rgba(20, 39, 63, 0.10) 86px,
+    rgba(20, 39, 63, 0.10) 88px,
+    transparent 89px,
+    transparent 155px,
+    rgba(255, 101, 14, 0.10) 156px,
+    rgba(255, 101, 14, 0.10) 158px,
+    transparent 159px,
+    transparent 235px
+  );
+  animation: darkLinesFlow 20s linear infinite;
+}
+
+@keyframes darkDotsFlow {
+  0% {
+    background-position: 0 0, 12px 12px;
+  }
+  100% {
+    background-position: 75px 45px, -50px 65px;
+  }
+}
+
+@keyframes darkLinesFlow {
+  0% {
+    transform: translateX(-5%);
+  }
+  100% {
+    transform: translateX(5%);
+  }
+}
+
+/* Navigation */
+.desktop-nav a:not(.admin-link),
+.desktop-nav .nav-section-link {
+  color: #192b43;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  transition: color 0.25s ease;
+}
+
+.desktop-nav a:not(.admin-link):hover,
+.desktop-nav .nav-section-link:hover {
+  color: #f26316;
+}
+
+/* Underline */
+.desktop-nav a:not(.admin-link)::after,
+.desktop-nav .nav-section-link::after {
+  background: #f26316;
+  height: 2px;
+}
+
+/* Admin hidden */
+.desktop-nav .admin-link {
+  display: none !important;
+}
+
+/* Mobile */
+@media (max-width: 900px) {
+  .desktop-nav {
+    background: #fffaf5;
+    border-top: 1px solid #eee0d5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header::before,
+  .site-header::after {
+    animation: none;
+  }
+}
+
+/* SLIM HEADER + LIGHT PEACH BACKGROUND */
+
+.site-header {
+  background: linear-gradient(
+    110deg,
+    #fffaf5 0%,
+    #fff5eb 55%,
+    #ffefe2 100%
+  );
+  border-bottom: 1px solid #f1e2d5;
+}
+
+/* Reduce header height */
+.nav-wrap {
+  min-height: 56px !important;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* Keep logo balanced */
+.brand-animated {
+  height: 54px;
+}
+
+/* Navigation alignment */
+.desktop-nav {
+  align-items: center;
+}
+
+.desktop-nav a:not(.admin-link),
+.desktop-nav .nav-section-link {
+  padding-top: 7px;
+  padding-bottom: 7px;
+  font-size: 16px;
+}
+
+/* Slightly softer animated pattern */
+.site-header::before {
+  opacity: 0.55;
+}
+
+.site-header::after {
+  opacity: 0.75;
+}
+
+@media (max-width: 900px) {
+  .nav-wrap {
+    min-height: 56px !important;
+  }
+}

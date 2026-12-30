@@ -1,0 +1,246 @@
+
+/* ================================
+   ABOUT SECTION
+================================ */
+
+.about-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 65px;
+  padding-top: 75px;
+  padding-bottom: 75px;
+  background: #ffffff;
+}
+
+/* ================================
+   ABOUT IMAGE
+================================ */
+
+.about-image {
+  position: relative;
+  min-height: 390px;
+  border-radius: 20px;
+  background: linear-gradient(140deg, #fff8f2 0%, #fff1e6 100%);
+  border: 1px solid #f5e7dd;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  box-shadow: 0 15px 40px rgba(20, 39, 63, 0.055);
+}
+
+.about-image::before {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  top: -110px;
+  right: -70px;
+}
+
+.about-image img {
+  position: relative;
+  z-index: 1;
+  width: 91%;
+  height: 350px;
+  object-fit: contain;
+  transition: transform 0.35s ease;
+}
+
+.about-image:hover img {
+  transform: scale(1.035);
+}
+
+/* ================================
+   IMAGE STAMP
+================================ */
+
+.about-stamp {
+  position: absolute;
+  z-index: 2;
+  left: 22px;
+  bottom: 22px;
+  padding: 14px 19px;
+  background: #ffffff;
+  border: 1px solid #f4e5da;
+  border-radius: 10px;
+  color: #152740;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 8px 25px rgba(25, 42, 67, 0.09);
+}
+
+.about-stamp b {
+  color: #ff650e;
+}
+
+/* ================================
+   ABOUT CONTENT
+================================ */
+
+.about-copy {
+  max-width: 560px;
+}
+
+.about-copy .section-eyebrow {
+  display: inline-block;
+  color: #f26316;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.13em;
+  margin-bottom: 8px;
+}
+
+.about-copy h2 {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  color: #14273f;
+  font-size: clamp(36px, 3.7vw, 49px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  line-height: 1.04;
+  margin: 12px 0 20px;
+}
+
+.about-copy h2 em {
+  font-style: normal;
+  color: #ff650e;
+}
+
+.about-copy p {
+  max-width: 520px;
+  color: #6d798b;
+  font-size: 13px;
+  line-height: 1.9;
+  margin: 0;
+}
+
+/* ================================
+   ABOUT POINTS
+================================ */
+
+.about-points {
+  display: grid;
+  gap: 13px;
+  margin: 25px 0 27px;
+  color: #283b52;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.about-points span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.about-points span:first-letter {
+  color: #ff650e;
+}
+
+/* ================================
+   ABOUT BUTTON
+================================ */
+
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  text-decoration: none;
+  background: linear-gradient(105deg, #ff790e, #ff5700);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 14px 20px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 16px rgba(255, 101, 14, 0.17);
+  transition: all 0.25s ease;
+}
+
+.about-link b {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.about-link:hover {
+  background: #ed4f00;
+  transform: translateY(-2px);
+  box-shadow: 0 9px 20px rgba(255, 101, 14, 0.23);
+}
+
+/* ================================
+   RESPONSIVE DESIGN
+================================ */
+
+@media (max-width: 900px) {
+  .about-section {
+    gap: 35px;
+    padding-top: 55px;
+    padding-bottom: 55px;
+  }
+
+  .about-image {
+    min-height: 320px;
+  }
+
+  .about-image img {
+    height: 290px;
+  }
+
+  .about-copy h2 {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 760px) {
+  .about-section {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 40px;
+    padding-bottom: 45px;
+  }
+
+  .about-image {
+    min-height: 270px;
+  }
+
+  .about-image img {
+    height: 255px;
+  }
+
+  .about-copy {
+    max-width: 100%;
+  }
+
+  .about-copy h2 {
+    font-size: 35px;
+  }
+
+  .about-copy p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .about-image {
+    min-height: 230px;
+  }
+
+  .about-image img {
+    height: 220px;
+  }
+
+  .about-stamp {
+    left: 12px;
+    bottom: 12px;
+    padding: 10px 13px;
+  }
+
+  .about-copy h2 {
+    font-size: 31px;
+  }
+}

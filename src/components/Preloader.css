@@ -1,0 +1,205 @@
+
+.site-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fffdfb, #fff5eb, #ffffff);
+  animation: preloaderFadeOut 0.55s ease 1.65s forwards;
+}
+
+/* Animated circular rings */
+.preloader-ring {
+  position: absolute;
+  border: 1px solid rgba(255, 101, 14, 0.13);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.preloader-ring-one {
+  width: 390px;
+  height: 390px;
+  animation: ringPulse 3s ease-in-out infinite;
+}
+
+.preloader-ring-two {
+  width: 540px;
+  height: 540px;
+  border-color: rgba(20, 39, 63, 0.09);
+  animation: ringPulse 3s ease-in-out 0.4s infinite;
+}
+
+.preloader-ring-three {
+  width: 700px;
+  height: 700px;
+  border-color: rgba(255, 101, 14, 0.08);
+  animation: ringPulse 3s ease-in-out 0.8s infinite;
+}
+
+/* Logo */
+.preloader-logo {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  animation: logoEntrance 1s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.preloader-emblem {
+  width: 105px;
+  height: 115px;
+  object-fit: contain;
+}
+
+.preloader-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.preloader-wordmark img:first-child {
+  width: 270px;
+  max-height: 75px;
+  object-fit: contain;
+}
+
+.preloader-wordmark img:last-child {
+  width: 160px;
+  height: 28px;
+  object-fit: contain;
+  margin-left: 28px;
+  margin-top: -8px;
+}
+
+/* Loading bar */
+.preloader-loader {
+  position: relative;
+  z-index: 2;
+  width: 150px;
+  height: 3px;
+  margin-top: 38px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f2dfd0;
+}
+
+.preloader-loader span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff9a42, #ff5900);
+  animation: loadingProgress 1.3s ease-in-out infinite;
+}
+
+.preloader-caption {
+  position: relative;
+  z-index: 2;
+  margin-top: 15px;
+  color: #7b8491;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  animation: captionFade 1.2s ease both;
+}
+
+/* Animations */
+@keyframes logoEntrance {
+  from {
+    opacity: 0;
+    transform: scale(0.82) translateY(15px);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes ringPulse {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@keyframes loadingProgress {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(330%);
+  }
+}
+
+@keyframes captionFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes preloaderFadeOut {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .preloader-emblem {
+    width: 75px;
+    height: 85px;
+  }
+
+  .preloader-wordmark img:first-child {
+    width: 190px;
+  }
+
+  .preloader-wordmark img:last-child {
+    width: 115px;
+    height: 22px;
+    margin-left: 20px;
+    margin-top: -5px;
+  }
+
+  .preloader-ring-one {
+    width: 280px;
+    height: 280px;
+  }
+
+  .preloader-ring-two {
+    width: 390px;
+    height: 390px;
+  }
+
+  .preloader-ring-three {
+    width: 500px;
+    height: 500px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-ring,
+  .preloader-logo,
+  .preloader-loader span,
+  .preloader-caption {
+    animation: none;
+  }
+
+  .site-preloader {
+    animation-duration: 0.2s;
+    animation-delay: 1s;
+  }
+}
