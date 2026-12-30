@@ -1,17 +1,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiFetch } from "../api";
 import "./Products.css";
 
 const filters = [
-  "All", "Soldering Solutions", "SMD Rework Solutions", "2-in-1 Stations",
-  "Electronics Repair Tools", "Industrial Tools & Equipment",
+  "All",
+  "Soldering Solutions",
+  "SMD Rework Solutions",
+  "2-in-1 Stations",
+  "Electronics Repair Tools",
+  "Industrial Tools & Equipment",
 ];
 
 const labelFor = (value) =>
   value === "All"
     ? "ALL"
-    : value.replace(" Solutions", "").replace(" Tools & Equipment", "").replace(" Stations", "");
+    : value
+        .replace(" Solutions", "")
+        .replace(" Tools & Equipment", "")
+        .replace(" Stations", "");
 
 const resolveImage = (image) => {
   if (!image) return "/assets/products/p05.jpg";
@@ -20,14 +28,22 @@ const resolveImage = (image) => {
 };
 
 async function getProducts() {
-  const response = await fetch("/api/products");
-  if (!response.ok) throw new Error("Product API unavailable");
+  const response = await apiFetch("/api/products");
+
+  if (!response.ok) {
+    throw new Error("Product API unavailable");
+  }
+
   const data = await response.json();
   return Array.isArray(data.products) ? data.products : [];
 }
 
-export default function Products({ selectedCategory, onCategoryConsumed }) {
+export default function Products({
+  selectedCategory,
+  onCategoryConsumed,
+}) {
   const navigate = useNavigate();
+
   const [products, setProducts] = useState([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
@@ -40,6 +56,7 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
     const load = async () => {
       try {
         const data = await getProducts();
+
         if (!cancelled) {
           setProducts(data);
           setApiNotice(false);
@@ -49,24 +66,40 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
 
         try {
           const response = await fetch("/products.json");
+
+          if (!response.ok) {
+            throw new Error("Static catalogue unavailable");
+          }
+
           const data = await response.json();
 
           if (!cancelled) {
-            setProducts(Array.isArray(data.products) ? data.products : []);
+            setProducts(
+              Array.isArray(data.products) ? data.products : []
+            );
             setApiNotice(true);
           }
-        } catch {
-          if (!cancelled) setProducts([]);
+        } catch (fallbackError) {
+          console.error("Static catalogue loading error:", fallbackError);
+
+          if (!cancelled) {
+            setProducts([]);
+            setApiNotice(true);
+          }
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     load();
 
     const onVisible = () => {
-      if (document.visibilityState === "visible") load();
+      if (document.visibilityState === "visible") {
+        load();
+      }
     };
 
     window.addEventListener("focus", onVisible);
@@ -82,7 +115,10 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
   useEffect(() => {
     if (!selectedCategory) return;
 
-    setFilter(filters.includes(selectedCategory) ? selectedCategory : "All");
+    setFilter(
+      filters.includes(selectedCategory) ? selectedCategory : "All"
+    );
+
     onCategoryConsumed?.();
   }, [selectedCategory, onCategoryConsumed]);
 
@@ -90,7 +126,8 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
     const term = query.trim().toLowerCase();
 
     return products.filter((product) => {
-      const categoryMatches = filter === "All" || product.category === filter;
+      const categoryMatches =
+        filter === "All" || product.category === filter;
 
       const text = [
         product.id,
@@ -99,7 +136,9 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
         product.category,
         product.description || "",
         ...(product.specs || []),
-      ].join(" ").toLowerCase();
+      ]
+        .join(" ")
+        .toLowerCase();
 
       return categoryMatches && text.includes(term);
     });
@@ -117,8 +156,9 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
     );
   };
 
-  const openDetails = (product) =>
+  const openDetails = (product) => {
     navigate(`/product/${encodeURIComponent(product.id)}`);
+  };
 
   if (loading) {
     return (
@@ -132,8 +172,14 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
     <section className="products-section section-wrap" id="products">
       <div className="products-top">
         <div className="section-title">
-          <span className="section-eyebrow">OUR PRODUCT COLLECTION</span>
-          <h2>EXPLORE OUR <em>PRODUCTS</em></h2>
+          <span className="section-eyebrow">
+            OUR PRODUCT COLLECTION
+          </span>
+
+          <h2>
+            EXPLORE OUR <em>PRODUCTS</em>
+          </h2>
+
           <p className="products-subtitle">
             Quality tools and equipment for professional electronics work.
           </p>
@@ -141,6 +187,7 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
 
         <label className="product-search">
           <span>⌕</span>
+
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
@@ -154,7 +201,11 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
             <button
               key={item}
               type="button"
-              className={filter === item ? "filter-pill active" : "filter-pill"}
+              className={
+                filter === item
+                  ? "filter-pill active"
+                  : "filter-pill"
+              }
               onClick={() => setFilter(item)}
             >
               {labelFor(item)}
@@ -165,12 +216,14 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
 
       {apiNotice && (
         <p className="product-count" role="status">
-          Showing the static catalogue. Start the backend to load live database products.
+          Showing the static catalogue. Live database products could not
+          be loaded.
         </p>
       )}
 
       <div className="product-count">
-        Showing {visible.length} product{visible.length === 1 ? "" : "s"}
+        Showing {visible.length} product
+        {visible.length === 1 ? "" : "s"}
       </div>
 
       {visible.length > 0 && (
@@ -184,7 +237,8 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
                   loading="lazy"
                   onError={(event) => {
                     event.currentTarget.onerror = null;
-                    event.currentTarget.src = "/assets/products/p05.jpg";
+                    event.currentTarget.src =
+                      "/assets/products/p05.jpg";
                   }}
                 />
               </div>
@@ -199,9 +253,13 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
                 <p>{product.title}</p>
 
                 <div className="spec-chips">
-                  {(product.specs || []).slice(0, 2).map((spec, index) => (
-                    <span key={`${spec}-${index}`}>{spec}</span>
-                  ))}
+                  {(product.specs || [])
+                    .slice(0, 2)
+                    .map((spec, index) => (
+                      <span key={`${spec}-${index}`}>
+                        {spec}
+                      </span>
+                    ))}
                 </div>
 
                 <button
@@ -229,6 +287,7 @@ export default function Products({ selectedCategory, onCategoryConsumed }) {
         <div className="empty-products">
           <h3>No products found</h3>
           <p>Try another search term or category.</p>
+
           <button
             type="button"
             onClick={() => {
