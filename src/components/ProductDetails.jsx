@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import "./ProductDetails.css";
 
-// Render backend API
 const API_BASE = "https://techfusion-tools.onrender.com/api";
 const BACKEND_URL = "https://techfusion-tools.onrender.com";
 
@@ -18,7 +17,7 @@ export default function ProductDetails() {
   const [reviewText, setReviewText] = useState("");
   const [reviews, setReviews] = useState([]);
 
-  // Fetch products from Render backend
+  // Load products from Render backend
   useEffect(() => {
     let isMounted = true;
 
@@ -61,7 +60,7 @@ export default function ProductDetails() {
     };
   }, []);
 
-  // Find selected product
+  // Find product by ID
   const product = products.find(
     (item) => String(item.id) === String(productId)
   );
@@ -72,35 +71,50 @@ export default function ProductDetails() {
     setReviews([]);
   }, [productId]);
 
-  // Handle product image URLs
+  // Convert image paths into correct URLs
   const imagePath = (path) => {
-    if (!path) return "";
+    if (!path || typeof path !== "string") return "";
 
-    if (/^(https?:|data:image)/i.test(path)) {
-      return path;
+    const cleanPath = path.trim();
+
+    if (/^(https?:|data:image)/i.test(cleanPath)) {
+      return cleanPath;
     }
 
-    if (path.startsWith("/uploads/")) {
-      return `${BACKEND_URL}${path}`;
+    if (
+      cleanPath.startsWith("/uploads/") ||
+      cleanPath.startsWith("uploads/")
+    ) {
+      const uploadPath = cleanPath.startsWith("/")
+        ? cleanPath
+        : `/${cleanPath}`;
+
+      return `${BACKEND_URL}${uploadPath}`;
     }
 
-    return path.startsWith("/") ? path : `/${path}`;
+    return cleanPath.startsWith("/")
+      ? cleanPath
+      : `/${cleanPath}`;
   };
 
-  // Product images
+  // Prefer gallery images, then use the main image as fallback
   const images = product
     ? [
-        product.image,
         ...(Array.isArray(product.images) ? product.images : []),
+        product.image,
       ]
-        .filter(Boolean)
         .filter(
-          (image, index, array) => array.indexOf(image) === index
+          (image) =>
+            typeof image === "string" && image.trim() !== ""
+        )
+        .filter(
+          (image, index, array) =>
+            array.indexOf(image) === index
         )
         .slice(0, 5)
     : [];
 
-  // Submit review
+  // Submit customer review
   const submitReview = (event) => {
     event.preventDefault();
 
@@ -134,7 +148,6 @@ export default function ProductDetails() {
     );
   };
 
-  // Loading state
   if (loading) {
     return (
       <div className="product-detail-status">
@@ -143,7 +156,6 @@ export default function ProductDetails() {
     );
   }
 
-  // Product not found
   if (!product) {
     return (
       <section className="product-detail-status">
@@ -172,9 +184,14 @@ export default function ProductDetails() {
             <div className="product-gallery-main">
               {images.length > 0 ? (
                 <img
+                  key={images[activeImage]}
                   src={imagePath(images[activeImage])}
                   alt={product.model}
                   onError={(event) => {
+                    console.error(
+                      "Product image failed:",
+                      event.currentTarget.src
+                    );
                     event.currentTarget.style.visibility = "hidden";
                   }}
                 />
@@ -183,26 +200,28 @@ export default function ProductDetails() {
               )}
             </div>
 
-            <div className="product-gallery-thumbnails">
-              {images.map((image, index) => (
-                <button
-                  key={`${image}-${index}`}
-                  className={
-                    activeImage === index
-                      ? "product-gallery-thumb active"
-                      : "product-gallery-thumb"
-                  }
-                  onClick={() => setActiveImage(index)}
-                  type="button"
-                  aria-label={`View product image ${index + 1}`}
-                >
-                  <img
-                    src={imagePath(image)}
-                    alt=""
-                  />
-                </button>
-              ))}
-            </div>
+            {images.length > 1 && (
+              <div className="product-gallery-thumbnails">
+                {images.map((image, index) => (
+                  <button
+                    key={`${image}-${index}`}
+                    className={
+                      activeImage === index
+                        ? "product-gallery-thumb active"
+                        : "product-gallery-thumb"
+                    }
+                    onClick={() => setActiveImage(index)}
+                    type="button"
+                    aria-label={`View product image ${index + 1}`}
+                  >
+                    <img
+                      src={imagePath(image)}
+                      alt=""
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Product Information */}
@@ -230,11 +249,14 @@ export default function ProductDetails() {
             <h3>Specifications</h3>
 
             <ul className="product-detail-specs">
-              {(Array.isArray(product.specs) ? product.specs : []).map(
-                (spec, index) => (
-                  <li key={`${spec}-${index}`}>{spec}</li>
-                )
-              )}
+              {(Array.isArray(product.specs)
+                ? product.specs
+                : []
+              ).map((spec, index) => (
+                <li key={`${spec}-${index}`}>
+                  {spec}
+                </li>
+              ))}
             </ul>
 
             <button
@@ -274,7 +296,9 @@ export default function ProductDetails() {
               Your name
               <input
                 value={reviewName}
-                onChange={(event) => setReviewName(event.target.value)}
+                onChange={(event) =>
+                  setReviewName(event.target.value)
+                }
                 placeholder="Enter your name"
                 required
               />
@@ -284,7 +308,9 @@ export default function ProductDetails() {
               Rating
               <select
                 value={reviewRating}
-                onChange={(event) => setReviewRating(event.target.value)}
+                onChange={(event) =>
+                  setReviewRating(event.target.value)
+                }
               >
                 <option value="5">★★★★★ - Excellent</option>
                 <option value="4">★★★★ - Good</option>
@@ -298,7 +324,9 @@ export default function ProductDetails() {
               Your review
               <textarea
                 value={reviewText}
-                onChange={(event) => setReviewText(event.target.value)}
+                onChange={(event) =>
+                  setReviewText(event.target.value)
+                }
                 placeholder="Write your product feedback..."
                 rows={4}
                 required
@@ -324,7 +352,9 @@ export default function ProductDetails() {
                 >
                   <div className="product-review-heading">
                     <strong>{review.name}</strong>
-                    <span>{"★".repeat(review.rating)}</span>
+                    <span>
+                      {"★".repeat(review.rating)}
+                    </span>
                   </div>
 
                   <p>{review.text}</p>
