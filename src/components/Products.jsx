@@ -4,7 +4,12 @@ import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../api";
 import "./Products.css";
 
-const BACKEND_URL = "https://techfusion-tools.onrender.com";
+const BACKEND_URL = (
+  import.meta.env.VITE_API_URL ||
+  "https://techfusion-tools.onrender.com"
+).replace(/\/$/, "");
+
+const FALLBACK_IMAGE = "/assets/products/p05.jpg";
 
 const filters = [
   "All",
@@ -25,7 +30,7 @@ const labelFor = (value) =>
 
 const resolveImage = (image) => {
   if (!image || typeof image !== "string") {
-    return "/assets/products/p05.jpg";
+    return FALLBACK_IMAGE;
   }
 
   const cleanImage = image.trim();
@@ -49,27 +54,46 @@ const resolveImage = (image) => {
   return `/${cleanImage}`;
 };
 
-// Get the product's own image, not another product's image.
+// Return the image belonging to this product.
 const getProductImage = (product) => {
   const candidates = [
     product?.image,
     ...(Array.isArray(product?.images) ? product.images : []),
   ];
 
-  const validImages = candidates
-    .filter((image) => typeof image === "string" && image.trim())
-    .map((image) => image.trim());
+  const validImage = candidates.find(
+    (image) =>
+      typeof image === "string" && image.trim().length > 0
+  );
 
-  return validImages.length > 0
-    ? resolveImage(validImages[0])
-    : "/assets/products/p05.jpg";
+  return validImage ? resolveImage(validImage) : FALLBACK_IMAGE;
 };
 
 async function getProducts() {
   const response = await apiFetch("/api/products");
 
   if (!response.ok) {
-    throw new Error("Product API unavailable");
+    throw new Error(`Product API failed: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  if (Array.isArray(data)) {
+    return data;
+  }
+
+  if (Array.isArray(data.products)) {
+    return data.products;
+  }
+
+  return [];
+}
+
+async function getStaticProducts() {
+  const response = await fetch("/products.json");
+
+  if (!response.ok) {
+    throw new Error("Static catalogue unavailable");
   }
 
   const data = await response.json();
@@ -108,18 +132,10 @@ export default function Products({
         console.error("Database product loading error:", error);
 
         try {
-          const response = await fetch("/products.json");
-
-          if (!response.ok) {
-            throw new Error("Static catalogue unavailable");
-          }
-
-          const data = await response.json();
+          const staticData = await getStaticProducts();
 
           if (!cancelled) {
-            setProducts(
-              Array.isArray(data.products) ? data.products : []
-            );
+            setProducts(staticData);
             setApiNotice(true);
           }
         } catch (fallbackError) {
@@ -205,19 +221,27 @@ export default function Products({
   };
 
   const openDetails = (product) => {
+    if (!product?.id) return;
+
     navigate(`/product/${encodeURIComponent(product.id)}`);
   };
 
   if (loading) {
     return (
-      <section className="products-section section-wrap" id="products">
+      <section
+        className="products-section section-wrap"
+        id="products"
+      >
         <p className="product-count">Loading products...</p>
       </section>
     );
   }
 
   return (
-    <section className="products-section section-wrap" id="products">
+    <section
+      className="products-section section-wrap"
+      id="products"
+    >
       <div className="products-top">
         <div className="section-title">
           <span className="section-eyebrow">
@@ -264,8 +288,8 @@ export default function Products({
 
       {apiNotice && (
         <p className="product-count" role="status">
-          Showing the static catalogue. Live database products could not
-          be loaded.
+          Showing the static catalogue. Live database products
+          could not be loaded.
         </p>
       )}
 
@@ -276,59 +300,68 @@ export default function Products({
 
       {visible.length > 0 && (
         <div className="product-grid">
-          {visible.map((product) => (
-            <article className="product-card" key={product.id}>
-              <div className="product-media">
-                <img
-                  key={`${product.id}-${getProductImage(product)}`}
-                  src={getProductImage(product)}
-                  alt={product.model || product.title || "Product"}
-                  loading="lazy"
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src =
-                      "/assets/products/p05.jpg";
-                  }}
-                />
-              </div>
+          {visible.map((product) => {
+            const image = getProductImage(product);
 
-              <div className="product-body">
-                <span className="product-category">
-                  <i />
-                  {product.category}
-                </span>
-
-                <h3>{product.model}</h3>
-                <p>{product.title}</p>
-
-                <div className="spec-chips">
-                  {(Array.isArray(product.specs) ? product.specs : [])
-                    .slice(0, 2)
-                    .map((spec, index) => (
-                      <span key={`${spec}-${index}`}>
-                        {spec}
-                      </span>
-                    ))}
+            return (
+              <article
+                className="product-card"
+                key={product._id || product.id}
+              >
+                <div className="product-media">
+                  <img
+                    key={`${product.id}-${image}`}
+                    src={image}
+                    alt={product.model || product.title || "Product"}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = FALLBACK_IMAGE;
+                    }}
+                  />
                 </div>
 
-                <button
-                  type="button"
-                  className="quote-button"
-                  onClick={() => quote(product)}
-                >
-                  🛒 &nbsp; GET BEST PRICE
-                </button>
+                <div className="product-body">
+                  <span className="product-category">
+                    <i />
+                    {product.category}
+                  </span>
 
-                <button
-                  type="button"
-                  className="details-button"
-                  onClick={() => openDetails(product)}
-                >
-                  VIEW DETAILS <b>↗</b>
-                </button>
-              </div>
-            </article>
-          ))}
+                  <h3>{product.model}</h3>
+                  <p>{product.title}</p>
+
+                  <div className="spec-chips">
+                    {(Array.isArray(product.specs)
+                      ? product.specs
+                      : []
+                    )
+                      .slice(0, 2)
+                      .map((spec, index) => (
+                        <span key={`${spec}-${index}`}>
+                          {spec}
+                        </span>
+                      ))}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="quote-button"
+                    onClick={() => quote(product)}
+                  >
+                    🛒 &nbsp; GET BEST PRICE
+                  </button>
+
+                  <button
+                    type="button"
+                    className="details-button"
+                    onClick={() => openDetails(product)}
+                  >
+                    VIEW DETAILS <b>↗</b>
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 
