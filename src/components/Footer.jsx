@@ -67,7 +67,7 @@ export default function Footer() {
 
         <div>
           {/* <button type="button" onClick={goHome}>Back to top ↑</button> */}
-          <a href="/admin.html">SHIVANG</a>
+          <a href="/admin.html">Admin Dashboard</a>
         </div>
       </div>
     </footer>
