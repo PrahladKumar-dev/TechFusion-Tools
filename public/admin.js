@@ -1,5 +1,6 @@
 
-const API = "https://techfusion-tools.onrender.com/api";;
+const API = "https://techfusion-tools.onrender.com/api";
+const BACKEND_ORIGIN = API.replace(/\/api\/?$/, "");
 const TOKEN_KEY = "techfusion_admin_token";
 
 const $ = (selector) => document.querySelector(selector);
@@ -110,26 +111,54 @@ function escapeHTML(value) {
 
 // ===============================
 // PRODUCT IMAGE URL
+// FIX: LOAD UPLOADED IMAGES FROM RENDER
 // ===============================
 
 function imageURL(image) {
-  if (!image) {
+  if (!image || typeof image !== "string") {
     return "/assets/products/p05.jpg";
   }
 
-  if (/^(https?:|data:image)/i.test(image)) {
-    return image;
+  const cleanImage = image.trim();
+
+  if (/^(data:image|blob:)/i.test(cleanImage)) {
+    return cleanImage;
   }
 
-  return image.startsWith("/")
-    ? image
-    : `/${image}`;
+  // Handle absolute URLs saved by an older website
+  if (/^https?:\/\//i.test(cleanImage)) {
+    try {
+      const parsedURL = new URL(cleanImage);
+
+      if (parsedURL.pathname.startsWith("/uploads/")) {
+        return `${BACKEND_ORIGIN}${parsedURL.pathname}${parsedURL.search}`;
+      }
+
+      return cleanImage;
+    } catch {
+      return "/assets/products/p05.jpg";
+    }
+  }
+
+  // Render backend uploaded images
+  if (cleanImage.startsWith("/uploads/")) {
+    return `${BACKEND_ORIGIN}${cleanImage}`;
+  }
+
+  if (cleanImage.startsWith("uploads/")) {
+    return `${BACKEND_ORIGIN}/${cleanImage}`;
+  }
+
+  // Keep normal frontend assets on the frontend domain
+  return cleanImage.startsWith("/")
+    ? cleanImage
+    : `/${cleanImage}`;
 }
 
 
 // ===============================
 // GET ALL PRODUCT IMAGES
-// Supports old single-image products
+// SUPPORTS OLD SINGLE-IMAGE PRODUCTS
 // ===============================
 
 function getProductImages(product) {
@@ -193,7 +222,8 @@ function render() {
         <img
           src="${escapeHTML(imageURL(mainImage))}"
           alt="${escapeHTML(product.model)}"
-          onerror="this.src='/assets/products/p05.jpg'"
+          loading="lazy"
+          onerror="this.onerror=null; this.src='/assets/products/p05.jpg';"
         >
 
         <div class="item-info">
@@ -294,7 +324,7 @@ function renderImagePreviews() {
     }).join("");
   }
 
-  // Otherwise show existing product images
+  // Show existing product images
   else if (currentProductImages.length > 0) {
     html = currentProductImages.map((image, index) => `
       <div class="image-preview-item">
@@ -302,6 +332,7 @@ function renderImagePreviews() {
         <img
           src="${escapeHTML(imageURL(image))}"
           alt="Current product image ${index + 1}"
+          onerror="this.onerror=null; this.src='/assets/products/p05.jpg';"
         >
 
         <small>Current ${index + 1}</small>
@@ -532,7 +563,7 @@ $("#productForm").addEventListener("submit", async event => {
 
   body.append("specs", $("#specs").value);
 
-  // Send all selected images using the backend field name "images"
+  // Send all selected images using backend field name "images"
   selectedImages.forEach(file => {
     body.append("images", file);
   });
@@ -593,7 +624,6 @@ $("#clearFormButton").addEventListener("click", () => {
 $("#list").addEventListener("click", async event => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
-
 
   // EDIT PRODUCT
 
