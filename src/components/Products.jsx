@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import { apiFetch } from "../api";
 import "./Products.css";
 
+const BACKEND_URL = "https://techfusion-tools.onrender.com";
+
 const filters = [
   "All",
   "Soldering Solutions",
@@ -22,9 +24,31 @@ const labelFor = (value) =>
         .replace(" Stations", "");
 
 const resolveImage = (image) => {
-  if (!image) return "/assets/products/p05.jpg";
-  if (/^(https?:|data:image)/i.test(image)) return image;
-  return image.startsWith("/") ? image : `/${image}`;
+  if (!image || typeof image !== "string") {
+    return "/assets/products/p05.jpg";
+  }
+
+  const cleanImage = image.trim();
+
+  if (/^(https?:|data:image|blob:)/i.test(cleanImage)) {
+    return cleanImage;
+  }
+
+  // Render backend uploaded images
+  if (cleanImage.startsWith("/uploads/")) {
+    return `${BACKEND_URL}${cleanImage}`;
+  }
+
+  if (cleanImage.startsWith("uploads/")) {
+    return `${BACKEND_URL}/${cleanImage}`;
+  }
+
+  // Other absolute paths
+  if (cleanImage.startsWith("/")) {
+    return cleanImage;
+  }
+
+  return `/${cleanImage}`;
 };
 
 async function getProducts() {
@@ -35,7 +59,12 @@ async function getProducts() {
   }
 
   const data = await response.json();
-  return Array.isArray(data.products) ? data.products : [];
+
+  return Array.isArray(data)
+    ? data
+    : Array.isArray(data.products)
+      ? data.products
+      : [];
 }
 
 export default function Products({
@@ -135,7 +164,7 @@ export default function Products({
         product.title,
         product.category,
         product.description || "",
-        ...(product.specs || []),
+        ...(Array.isArray(product.specs) ? product.specs : []),
       ]
         .join(" ")
         .toLowerCase();
@@ -202,9 +231,7 @@ export default function Products({
               key={item}
               type="button"
               className={
-                filter === item
-                  ? "filter-pill active"
-                  : "filter-pill"
+                filter === item ? "filter-pill active" : "filter-pill"
               }
               onClick={() => setFilter(item)}
             >
@@ -233,7 +260,7 @@ export default function Products({
               <div className="product-media">
                 <img
                   src={resolveImage(product.image)}
-                  alt={product.model || product.title}
+                  alt={product.model || product.title || "Product"}
                   loading="lazy"
                   onError={(event) => {
                     event.currentTarget.onerror = null;
@@ -253,7 +280,7 @@ export default function Products({
                 <p>{product.title}</p>
 
                 <div className="spec-chips">
-                  {(product.specs || [])
+                  {(Array.isArray(product.specs) ? product.specs : [])
                     .slice(0, 2)
                     .map((spec, index) => (
                       <span key={`${spec}-${index}`}>
