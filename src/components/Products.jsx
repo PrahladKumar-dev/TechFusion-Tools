@@ -54,7 +54,6 @@ const resolveImage = (image) => {
   return `/${cleanImage}`;
 };
 
-// Return the image belonging to this product.
 const getProductImage = (product) => {
   const candidates = [
     product?.image,
@@ -78,13 +77,8 @@ async function getProducts() {
 
   const data = await response.json();
 
-  if (Array.isArray(data)) {
-    return data;
-  }
-
-  if (Array.isArray(data.products)) {
-    return data.products;
-  }
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data.products)) return data.products;
 
   return [];
 }
@@ -220,10 +214,16 @@ export default function Products({
     );
   };
 
+  // Pass the already-loaded product to ProductDetails.
+  // This avoids another API request when opening from this page.
   const openDetails = (product) => {
     if (!product?.id) return;
 
-    navigate(`/product/${encodeURIComponent(product.id)}`);
+    navigate(`/product/${encodeURIComponent(product.id)}`, {
+      state: {
+        product,
+      },
+    });
   };
 
   if (loading) {

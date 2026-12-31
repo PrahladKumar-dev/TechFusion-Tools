@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import "./ProductDetails.css";
 
 const API_BASE = "https://techfusion-tools.onrender.com/api";
@@ -8,9 +8,17 @@ const BACKEND_URL = "https://techfusion-tools.onrender.com";
 
 export default function ProductDetails() {
   const { productId } = useParams();
+  const location = useLocation();
 
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  // Product already loaded on the listing page
+  const initialProduct =
+    location.state?.product &&
+    String(location.state.product.id) === String(productId)
+      ? location.state.product
+      : null;
+
+  const [product, setProduct] = useState(initialProduct);
+  const [loading, setLoading] = useState(!initialProduct);
   const [loadError, setLoadError] = useState("");
   const [activeImage, setActiveImage] = useState(0);
   const [reviewName, setReviewName] = useState("");
@@ -19,75 +27,61 @@ export default function ProductDetails() {
   const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
+    let active = true;
+
+    // Already have the product: no need to wait for another API request.
+    if (initialProduct) {
+      setProduct(initialProduct);
+      setLoading(false);
+      setLoadError("");
+      return () => {
+        active = false;
+      };
+    }
+
     const controller = new AbortController();
-    let isMounted = true;
 
-    const timeout = setTimeout(() => {
-      controller.abort();
-    }, 20000);
-
-    const loadProducts = async () => {
+    const loadProduct = async () => {
       setLoading(true);
       setLoadError("");
 
       try {
-        const response = await fetch(`${API_BASE}/products`, {
-          signal: controller.signal,
-          cache: "no-store",
-        });
+        const response = await fetch(
+          `${API_BASE}/products/${encodeURIComponent(productId)}`,
+          {
+            signal: controller.signal,
+          }
+        );
 
         if (!response.ok) {
-          throw new Error(`Server error: ${response.status}`);
+          throw new Error("Product not found");
         }
 
         const data = await response.json();
+        const result = data.product || data;
 
-        const productList = Array.isArray(data)
-          ? data
-          : Array.isArray(data.products)
-            ? data.products
-            : [];
-
-        if (!isMounted) return;
-
-        setProducts(productList);
-
-        if (productList.length === 0) {
-          setLoadError("No products are currently available.");
+        if (active) {
+          setProduct(result);
         }
       } catch (error) {
-        if (!isMounted) return;
-
-        console.error("Products loading error:", error);
-
-        setProducts([]);
-
-        setLoadError(
-          error.name === "AbortError"
-            ? "The server is taking too long to respond. Please try again."
-            : "Unable to connect to the product server. Please try again."
-        );
+        if (active && error.name !== "AbortError") {
+          console.error("Product loading error:", error);
+          setLoadError("Unable to load this product. Please try again.");
+        }
       } finally {
-        clearTimeout(timeout);
-
-        if (isMounted) {
+        if (active) {
           setLoading(false);
         }
       }
     };
 
-    loadProducts();
+    loadProduct();
 
     return () => {
-      isMounted = false;
-      clearTimeout(timeout);
+      active = false;
       controller.abort();
     };
-  }, []);
-
-  const product = products.find(
-    (item) => String(item.id) === String(productId)
-  );
+  }, [productId]);
 
   useEffect(() => {
     setActiveImage(0);
@@ -107,16 +101,10 @@ export default function ProductDetails() {
       cleanPath.startsWith("/uploads/") ||
       cleanPath.startsWith("uploads/")
     ) {
-      const uploadPath = cleanPath.startsWith("/")
-        ? cleanPath
-        : `/${cleanPath}`;
-
-      return `${BACKEND_URL}${uploadPath}`;
+      return `${BACKEND_URL}/${cleanPath.replace(/^\/+/, "")}`;
     }
 
-    return cleanPath.startsWith("/")
-      ? cleanPath
-      : `/${cleanPath}`;
+    return cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
   };
 
   const images = product
@@ -124,14 +112,8 @@ export default function ProductDetails() {
         ...(Array.isArray(product.images) ? product.images : []),
         product.image,
       ]
-        .filter(
-          (image) =>
-            typeof image === "string" && image.trim() !== ""
-        )
-        .filter(
-          (image, index, array) =>
-            array.indexOf(image) === index
-        )
+        .filter((image) => typeof image === "string" && image.trim())
+        .filter((image, index, array) => array.indexOf(image) === index)
         .slice(0, 5)
     : [];
 
@@ -168,34 +150,18 @@ export default function ProductDetails() {
   };
 
   if (loading) {
-    return (
-      <div className="product-detail-status">
-        Loading product...
-      </div>
-    );
+    return null;
   }
 
   if (loadError || !product) {
     return (
       <section className="product-detail-status">
-        <h2>
-          {loadError ? "Unable to load product" : "Product not found"}
-        </h2>
-
+        <h2>{loadError ? "Unable to load product" : "Product not found"}</h2>
         <p>
           {loadError ||
             "This product may have been removed or its link may be incorrect."}
         </p>
-
         <Link to="/#products">Back to products</Link>
-
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          style={{ marginLeft: "12px" }}
-        >
-          Try Again
-        </button>
       </section>
     );
   }
@@ -242,10 +208,7 @@ export default function ProductDetails() {
                     type="button"
                     aria-label={`View product image ${index + 1}`}
                   >
-                    <img
-                      src={imagePath(image)}
-                      alt=""
-                    />
+                    <img src={imagePath(image)} alt="" />
                   </button>
                 ))}
               </div>
@@ -258,10 +221,7 @@ export default function ProductDetails() {
             </span>
 
             <h1>{product.model}</h1>
-
-            <p className="product-detail-subtitle">
-              {product.title}
-            </p>
+            <p className="product-detail-subtitle">{product.title}</p>
 
             <div className="product-detail-rating">
               <span>★★★★★</span>
@@ -276,14 +236,11 @@ export default function ProductDetails() {
             <h3>Specifications</h3>
 
             <ul className="product-detail-specs">
-              {(Array.isArray(product.specs)
-                ? product.specs
-                : []
-              ).map((spec, index) => (
-                <li key={`${spec}-${index}`}>
-                  {spec}
-                </li>
-              ))}
+              {(Array.isArray(product.specs) ? product.specs : []).map(
+                (spec, index) => (
+                  <li key={`${spec}-${index}`}>{spec}</li>
+                )
+              )}
             </ul>
 
             <button
@@ -302,29 +259,20 @@ export default function ProductDetails() {
 
         <section className="product-reviews">
           <div>
-            <span className="section-eyebrow">
-              CUSTOMER FEEDBACK
-            </span>
-
+            <span className="section-eyebrow">CUSTOMER FEEDBACK</span>
             <h2>Reviews & Comments</h2>
-
             <p className="product-reviews-note">
               Share your experience with this product.
               Reviews submitted here are currently visible only in this session.
             </p>
           </div>
 
-          <form
-            className="product-review-form"
-            onSubmit={submitReview}
-          >
+          <form className="product-review-form" onSubmit={submitReview}>
             <label>
               Your name
               <input
                 value={reviewName}
-                onChange={(event) =>
-                  setReviewName(event.target.value)
-                }
+                onChange={(event) => setReviewName(event.target.value)}
                 placeholder="Enter your name"
                 required
               />
@@ -334,9 +282,7 @@ export default function ProductDetails() {
               Rating
               <select
                 value={reviewRating}
-                onChange={(event) =>
-                  setReviewRating(event.target.value)
-                }
+                onChange={(event) => setReviewRating(event.target.value)}
               >
                 <option value="5">★★★★★ - Excellent</option>
                 <option value="4">★★★★ - Good</option>
@@ -350,19 +296,14 @@ export default function ProductDetails() {
               Your review
               <textarea
                 value={reviewText}
-                onChange={(event) =>
-                  setReviewText(event.target.value)
-                }
+                onChange={(event) => setReviewText(event.target.value)}
                 placeholder="Write your product feedback..."
                 rows={4}
                 required
               />
             </label>
 
-            <button
-              className="product-detail-quote"
-              type="submit"
-            >
+            <button className="product-detail-quote" type="submit">
               Submit Review
             </button>
           </form>
@@ -372,17 +313,11 @@ export default function ProductDetails() {
               <p>No reviews submitted in this session yet.</p>
             ) : (
               reviews.map((review) => (
-                <article
-                  key={review.id}
-                  className="product-review-item"
-                >
+                <article key={review.id} className="product-review-item">
                   <div className="product-review-heading">
                     <strong>{review.name}</strong>
-                    <span>
-                      {"★".repeat(review.rating)}
-                    </span>
+                    <span>{"★".repeat(review.rating)}</span>
                   </div>
-
                   <p>{review.text}</p>
                 </article>
               ))
@@ -390,10 +325,7 @@ export default function ProductDetails() {
           </div>
         </section>
 
-        <Link
-          className="product-back-link"
-          to="/#products"
-        >
+        <Link className="product-back-link" to="/#products">
           ← Back to all products
         </Link>
       </div>
