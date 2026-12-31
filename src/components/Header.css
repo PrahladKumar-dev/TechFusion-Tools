@@ -788,3 +788,63 @@
     overflow: visible;
   }
 }
+
+/* =========================================
+   MOBILE MENU VISIBILITY FIX
+========================================= */
+
+/* Allow mobile dropdown to appear outside header */
+.site-header {
+  overflow: visible !important;
+  position: sticky;
+  z-index: 1000;
+}
+
+/* Keep animated background inside header */
+.site-header::after {
+  inset: 0;
+}
+
+/* Mobile navigation dropdown */
+@media (max-width: 900px) {
+  .nav-wrap {
+    position: relative;
+  }
+
+  .desktop-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: -13px;
+    right: -13px;
+    width: auto;
+    z-index: 1001;
+    padding: 12px 20px 20px;
+    background: #fffaf5;
+    border-top: 1px solid #eee0d5;
+    box-shadow: 0 15px 30px rgba(24, 40, 58, 0.15);
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .desktop-nav.nav-open {
+    display: flex !important;
+  }
+
+  .desktop-nav .nav-section-link {
+    display: flex;
+    width: 100%;
+    color: #192b43;
+    padding: 14px 12px;
+    text-align: left;
+    justify-content: flex-start;
+    border-bottom: 1px solid #f1e2d5;
+    font-size: 16px;
+  }
+
+  .mobile-menu {
+    display: inline-flex !important;
+    position: relative;
+    z-index: 1002;
+  }
+}
