@@ -11,15 +11,6 @@ const BACKEND_URL = (
 
 const FALLBACK_IMAGE = "/assets/products/p05.jpg";
 
-const filters = [
-  "All",
-  "Soldering Solutions",
-  "SMD Rework Solutions",
-  "2-in-1 Stations",
-  "Electronics Repair Tools",
-  "Industrial Tools & Equipment",
-];
-
 const labelFor = (value) =>
   value === "All"
     ? "ALL"
@@ -65,7 +56,9 @@ const getProductImage = (product) => {
       typeof image === "string" && image.trim().length > 0
   );
 
-  return validImage ? resolveImage(validImage) : FALLBACK_IMAGE;
+  return validImage
+    ? resolveImage(validImage)
+    : FALLBACK_IMAGE;
 };
 
 async function getProducts() {
@@ -81,6 +74,22 @@ async function getProducts() {
   if (Array.isArray(data.products)) return data.products;
 
   return [];
+}
+
+async function getCategories() {
+  const response = await apiFetch("/api/categories");
+
+  if (!response.ok) {
+    throw new Error(`Category API failed: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  return Array.isArray(data.categories)
+    ? data.categories
+        .map((category) => category.name)
+        .filter(Boolean)
+    : [];
 }
 
 async function getStaticProducts() {
@@ -106,6 +115,7 @@ export default function Products({
   const navigate = useNavigate();
 
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
   const [loading, setLoading] = useState(true);
@@ -116,30 +126,39 @@ export default function Products({
 
     const load = async () => {
       try {
-        const data = await getProducts();
+        const [productData, categoryData] = await Promise.all([
+          getProducts(),
+          getCategories(),
+        ]);
 
         if (!cancelled) {
-          setProducts(data);
+          setProducts(productData);
+          setCategories(categoryData);
           setApiNotice(false);
         }
       } catch (error) {
-        console.error("Database product loading error:", error);
+        console.error("Database loading error:", error);
 
         try {
           const staticData = await getStaticProducts();
 
           if (!cancelled) {
             setProducts(staticData);
+
+            // Keep categories visible even if category API fails.
+            const productCategories = staticData
+              .map((product) => product.category)
+              .filter(Boolean);
+
+            setCategories([...new Set(productCategories)]);
             setApiNotice(true);
           }
         } catch (fallbackError) {
-          console.error(
-            "Static catalogue loading error:",
-            fallbackError
-          );
+          console.error("Static catalogue loading error:", fallbackError);
 
           if (!cancelled) {
             setProducts([]);
+            setCategories([]);
             setApiNotice(true);
           }
         }
@@ -172,13 +191,18 @@ export default function Products({
     if (!selectedCategory) return;
 
     setFilter(
-      filters.includes(selectedCategory)
+      categories.includes(selectedCategory)
         ? selectedCategory
         : "All"
     );
 
     onCategoryConsumed?.();
-  }, [selectedCategory, onCategoryConsumed]);
+  }, [selectedCategory, categories, onCategoryConsumed]);
+
+  const filters = useMemo(
+    () => ["All", ...categories],
+    [categories]
+  );
 
   const visible = useMemo(() => {
     const term = query.trim().toLowerCase();
@@ -214,15 +238,11 @@ export default function Products({
     );
   };
 
-  // Pass the already-loaded product to ProductDetails.
-  // This avoids another API request when opening from this page.
   const openDetails = (product) => {
     if (!product?.id) return;
 
     navigate(`/product/${encodeURIComponent(product.id)}`, {
-      state: {
-        product,
-      },
+      state: { product },
     });
   };
 

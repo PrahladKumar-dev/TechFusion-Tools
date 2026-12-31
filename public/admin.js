@@ -6,13 +6,11 @@ const TOKEN_KEY = "techfusion_admin_token";
 const $ = (selector) => document.querySelector(selector);
 
 let products = [];
+let categories = [];
 let toastTimer;
 
-// Selected new images
 let selectedImages = [];
 let previewURLs = [];
-
-// Current product images while editing
 let currentProductImages = [];
 
 
@@ -26,7 +24,7 @@ function token() {
 
 
 // ===============================
-// TOAST MESSAGE
+// TOAST
 // ===============================
 
 function toast(message, type = "success") {
@@ -67,9 +65,7 @@ async function api(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(
-      data.message || "Request failed. Please try again."
-    );
+    throw new Error(data.message || "Request failed.");
   }
 
   return data;
@@ -110,8 +106,7 @@ function escapeHTML(value) {
 
 
 // ===============================
-// PRODUCT IMAGE URL
-// FIX: LOAD UPLOADED IMAGES FROM RENDER
+// IMAGE URL
 // ===============================
 
 function imageURL(image) {
@@ -125,7 +120,6 @@ function imageURL(image) {
     return cleanImage;
   }
 
-  // Handle absolute URLs saved by an older website
   if (/^https?:\/\//i.test(cleanImage)) {
     try {
       const parsedURL = new URL(cleanImage);
@@ -140,7 +134,6 @@ function imageURL(image) {
     }
   }
 
-  // Render backend uploaded images
   if (cleanImage.startsWith("/uploads/")) {
     return `${BACKEND_ORIGIN}${cleanImage}`;
   }
@@ -149,29 +142,218 @@ function imageURL(image) {
     return `${BACKEND_ORIGIN}/${cleanImage}`;
   }
 
-  // Keep normal frontend assets on the frontend domain
   return cleanImage.startsWith("/")
     ? cleanImage
     : `/${cleanImage}`;
 }
 
 
-// ===============================
-// GET ALL PRODUCT IMAGES
-// SUPPORTS OLD SINGLE-IMAGE PRODUCTS
-// ===============================
-
 function getProductImages(product) {
   const images = Array.isArray(product.images)
     ? product.images.filter(Boolean)
     : [];
 
-  if (images.length > 0) {
+  if (images.length) {
     return [...new Set(images)].slice(0, 4);
   }
 
   return product.image ? [product.image] : [];
 }
+
+
+// ===============================
+// DYNAMIC CATEGORY MANAGEMENT
+// ===============================
+
+async function loadCategories() {
+  const result = await api("/categories");
+
+  categories = Array.isArray(result.categories)
+    ? result.categories
+    : [];
+
+  renderCategories();
+  populateCategorySelect();
+}
+
+
+function populateCategorySelect(selectedValue = $("#category").value) {
+  const select = $("#category");
+
+  if (!select) return;
+
+  const names = categories.map(category => category.name);
+
+  if (selectedValue && !names.includes(selectedValue)) {
+    names.unshift(selectedValue);
+  }
+
+  select.innerHTML = names.length
+    ? names.map(name => `
+        <option value="${escapeHTML(name)}">
+          ${escapeHTML(name)}
+        </option>
+      `).join("")
+    : '<option value="">Add a category first</option>';
+
+  if (selectedValue && names.includes(selectedValue)) {
+    select.value = selectedValue;
+  }
+}
+
+
+function renderCategories() {
+  const list = $("#categoryList");
+
+  if (!list) return;
+
+  if (!categories.length) {
+    list.innerHTML = `
+      <div class="empty">
+        No categories yet. Add your first category.
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = categories.map(category => `
+    <div class="category-row">
+
+      <span>${escapeHTML(category.name)}</span>
+
+      <div class="category-actions">
+
+        <button
+          type="button"
+          class="edit"
+          data-category-edit="${escapeHTML(category._id)}"
+        >
+          EDIT
+        </button>
+
+        <button
+          type="button"
+          class="del"
+          data-category-delete="${escapeHTML(category._id)}"
+        >
+          DELETE
+        </button>
+
+      </div>
+    </div>
+  `).join("");
+}
+
+
+// ADD / UPDATE CATEGORY
+
+$("#categoryForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const input = $("#newCategoryName");
+  const editId = $("#categoryEditId").value;
+  const name = input.value.trim();
+
+  if (!name) {
+    return toast("Enter a category name.", "error");
+  }
+
+  const button = $("#categorySaveButton");
+  button.disabled = true;
+
+  try {
+    const result = await api(
+      editId
+        ? `/categories/${encodeURIComponent(editId)}`
+        : "/categories",
+      {
+        method: editId ? "PUT" : "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name })
+      }
+    );
+
+    $("#categoryEditId").value = "";
+    input.value = "";
+    button.textContent = "ADD CATEGORY";
+
+    await loadCategories();
+    await loadProducts();
+
+    toast(result.message || "Category saved.");
+
+  } catch (error) {
+    toast(error.message, "error");
+
+  } finally {
+    button.disabled = false;
+  }
+});
+
+
+// CATEGORY EDIT / DELETE
+
+$("#categoryList").addEventListener("click", async event => {
+  const editButton = event.target.closest("[data-category-edit]");
+  const deleteButton = event.target.closest("[data-category-delete]");
+
+  if (editButton) {
+    const category = categories.find(
+      item => item._id === editButton.dataset.categoryEdit
+    );
+
+    if (!category) return;
+
+    $("#categoryEditId").value = category._id;
+    $("#newCategoryName").value = category.name;
+    $("#categorySaveButton").textContent = "UPDATE CATEGORY";
+
+    $("#newCategoryName").focus();
+    return;
+  }
+
+  if (deleteButton) {
+    const category = categories.find(
+      item => item._id === deleteButton.dataset.categoryDelete
+    );
+
+    if (!category) return;
+
+    if (!window.confirm(
+      `Delete category "${category.name}"?`
+    )) {
+      return;
+    }
+
+    deleteButton.disabled = true;
+
+    try {
+      const result = await api(
+        `/categories/${encodeURIComponent(category._id)}`,
+        { method: "DELETE" }
+      );
+
+      await loadCategories();
+
+      toast(result.message || "Category deleted.");
+
+    } catch (error) {
+      toast(error.message, "error");
+      deleteButton.disabled = false;
+    }
+  }
+});
+
+
+// CLEAR CATEGORY FORM
+
+$("#categoryCancelButton").addEventListener("click", () => {
+  $("#categoryEditId").value = "";
+  $("#newCategoryName").value = "";
+  $("#categorySaveButton").textContent = "ADD CATEGORY";
+});
 
 
 // ===============================
@@ -207,8 +389,11 @@ function render() {
   const list = $("#list");
 
   if (!products.length) {
-    list.innerHTML =
-      '<div class="empty">No products found in the database.</div>';
+    list.innerHTML = `
+      <div class="empty">
+        No products found in the database.
+      </div>
+    `;
     return;
   }
 
@@ -271,7 +456,7 @@ function render() {
 
 
 // ===============================
-// IMAGE PREVIEW MANAGEMENT
+// IMAGE PREVIEW
 // ===============================
 
 function clearPreviewURLs() {
@@ -280,13 +465,8 @@ function clearPreviewURLs() {
 }
 
 
-function getPreviewElement() {
-  return $("#imagePreview");
-}
-
-
 function renderImagePreviews() {
-  const preview = getPreviewElement();
+  const preview = $("#imagePreview");
 
   if (!preview) return;
 
@@ -294,7 +474,6 @@ function renderImagePreviews() {
 
   let html = "";
 
-  // Show newly selected images
   if (selectedImages.length > 0) {
     html = selectedImages.map((file, index) => {
       const url = URL.createObjectURL(file);
@@ -303,16 +482,12 @@ function renderImagePreviews() {
       return `
         <div class="image-preview-item">
 
-          <img
-            src="${url}"
-            alt="Selected product image ${index + 1}"
-          >
+          <img src="${url}" alt="Selected image ${index + 1}">
 
           <button
             type="button"
             class="remove-image"
             data-remove-image="${index}"
-            aria-label="Remove image ${index + 1}"
           >
             ×
           </button>
@@ -322,16 +497,14 @@ function renderImagePreviews() {
         </div>
       `;
     }).join("");
-  }
 
-  // Show existing product images
-  else if (currentProductImages.length > 0) {
+  } else if (currentProductImages.length > 0) {
     html = currentProductImages.map((image, index) => `
       <div class="image-preview-item">
 
         <img
           src="${escapeHTML(imageURL(image))}"
-          alt="Current product image ${index + 1}"
+          alt="Current image ${index + 1}"
           onerror="this.onerror=null; this.src='/assets/products/p05.jpg';"
         >
 
@@ -350,10 +523,12 @@ function updateImageHint() {
 
   if (selectedImages.length > 0) {
     hint.textContent =
-      `${selectedImages.length} new image(s) selected. These will replace the existing images when you save.`;
+      `${selectedImages.length} new image(s) selected. These will replace existing images when saved.`;
+
   } else if (currentProductImages.length > 0) {
     hint.textContent =
       `${currentProductImages.length} existing image(s) retained. Select new images to replace them.`;
+
   } else {
     hint.textContent =
       "Select up to 4 images. Each image must be 5 MB or smaller.";
@@ -363,7 +538,6 @@ function updateImageHint() {
 
 function syncImageInput() {
   const input = $("#images");
-
   const transfer = new DataTransfer();
 
   selectedImages.forEach(file => {
@@ -374,22 +548,12 @@ function syncImageInput() {
 }
 
 
-function clearSelectedImages() {
-  selectedImages = [];
-  syncImageInput();
-  renderImagePreviews();
-  updateImageHint();
-}
-
-
 // ===============================
 // RESET PRODUCT FORM
 // ===============================
 
 function resetForm() {
-  const form = $("#productForm");
-
-  HTMLFormElement.prototype.reset.call(form);
+  HTMLFormElement.prototype.reset.call($("#productForm"));
 
   clearPreviewURLs();
 
@@ -406,6 +570,8 @@ function resetForm() {
 
   $("#saveButton").textContent = "SAVE PRODUCT";
   $("#saveButton").disabled = false;
+
+  populateCategorySelect();
 
   syncImageInput();
 }
@@ -441,6 +607,7 @@ $("#loginForm").addEventListener("submit", async event => {
 
     showDashboard();
 
+    await loadCategories();
     await loadProducts();
 
     toast(`Welcome, ${result.admin.username}`);
@@ -462,7 +629,6 @@ $("#logout").addEventListener("click", () => {
   sessionStorage.removeItem(TOKEN_KEY);
 
   resetForm();
-
   showLogin();
 
   toast("You have been logged out.");
@@ -512,9 +678,7 @@ $("#images").addEventListener("change", event => {
 });
 
 
-// ===============================
 // REMOVE SELECTED IMAGE
-// ===============================
 
 $("#imagePreview").addEventListener("click", event => {
   const button = event.target.closest("[data-remove-image]");
@@ -544,10 +708,11 @@ $("#productForm").addEventListener("submit", async event => {
   const id = $("#editId").value;
 
   if (!id && selectedImages.length === 0) {
-    return toast(
-      "Please select at least one product image.",
-      "error"
-    );
+    return toast("Please select at least one product image.", "error");
+  }
+
+  if (!$("#category").value) {
+    return toast("Please add/select a category first.", "error");
   }
 
   const body = new FormData();
@@ -556,14 +721,9 @@ $("#productForm").addEventListener("submit", async event => {
   body.append("title", $("#title").value.trim());
   body.append("category", $("#category").value);
 
-  body.append(
-    "description",
-    $("#description").value.trim()
-  );
-
+  body.append("description", $("#description").value.trim());
   body.append("specs", $("#specs").value);
 
-  // Send all selected images using backend field name "images"
   selectedImages.forEach(file => {
     body.append("images", file);
   });
@@ -578,7 +738,6 @@ $("#productForm").addEventListener("submit", async event => {
       id
         ? `/products/${encodeURIComponent(id)}`
         : "/products",
-
       {
         method: id ? "PUT" : "POST",
         body
@@ -589,9 +748,7 @@ $("#productForm").addEventListener("submit", async event => {
 
     await loadProducts();
 
-    toast(
-      result.message || "Product saved successfully."
-    );
+    toast(result.message || "Product saved successfully.");
 
   } catch (error) {
     toast(error.message, "error");
@@ -607,12 +764,11 @@ $("#productForm").addEventListener("submit", async event => {
 
 
 // ===============================
-// CLEAR FORM
+// CLEAR PRODUCT FORM
 // ===============================
 
 $("#clearFormButton").addEventListener("click", () => {
   resetForm();
-
   toast("Form cleared successfully.");
 });
 
@@ -625,7 +781,7 @@ $("#list").addEventListener("click", async event => {
   const editButton = event.target.closest("[data-edit]");
   const deleteButton = event.target.closest("[data-delete]");
 
-  // EDIT PRODUCT
+  // EDIT
 
   if (editButton) {
     const product = products.find(
@@ -637,26 +793,19 @@ $("#list").addEventListener("click", async event => {
     resetForm();
 
     $("#editId").value = product.id;
-
     $("#model").value = product.model || "";
     $("#title").value = product.title || "";
 
-    $("#category").value =
-      product.category || "Soldering Solutions";
+    populateCategorySelect(product.category || "");
+    $("#category").value = product.category || "";
 
-    $("#description").value =
-      product.description || "";
-
-    $("#specs").value =
-      (product.specs || []).join("\n");
+    $("#description").value = product.description || "";
+    $("#specs").value = (product.specs || []).join("\n");
 
     currentProductImages = getProductImages(product);
 
-    $("#formTitle").textContent =
-      `Edit ${product.model}`;
-
-    $("#saveButton").textContent =
-      "UPDATE PRODUCT";
+    $("#formTitle").textContent = `Edit ${product.model}`;
+    $("#saveButton").textContent = "UPDATE PRODUCT";
 
     renderImagePreviews();
     updateImageHint();
@@ -665,24 +814,20 @@ $("#list").addEventListener("click", async event => {
       top: 0,
       behavior: "smooth"
     });
+
+    return;
   }
 
-
-  // DELETE PRODUCT
+  // DELETE
 
   if (deleteButton) {
     const id = deleteButton.dataset.delete;
 
-    const product = products.find(
-      item => item.id === id
-    );
+    const product = products.find(item => item.id === id);
 
-    if (
-      !product ||
-      !window.confirm(
-        `Delete ${product.model}? This cannot be undone.`
-      )
-    ) {
+    if (!product || !window.confirm(
+      `Delete ${product.model}? This cannot be undone.`
+    )) {
       return;
     }
 
@@ -691,9 +836,7 @@ $("#list").addEventListener("click", async event => {
     try {
       const result = await api(
         `/products/${encodeURIComponent(id)}`,
-        {
-          method: "DELETE"
-        }
+        { method: "DELETE" }
       );
 
       if ($("#editId").value === id) {
@@ -706,7 +849,6 @@ $("#list").addEventListener("click", async event => {
 
     } catch (error) {
       toast(error.message, "error");
-
       deleteButton.disabled = false;
     }
   }
@@ -719,7 +861,8 @@ $("#list").addEventListener("click", async event => {
 
 async function init() {
   if (!token()) {
-    return showLogin();
+    showLogin();
+    return;
   }
 
   try {
@@ -727,6 +870,7 @@ async function init() {
 
     showDashboard();
 
+    await loadCategories();
     await loadProducts();
 
   } catch (error) {
@@ -734,8 +878,5 @@ async function init() {
     showLogin();
   }
 }
-
-
-// START APPLICATION
 
 init();

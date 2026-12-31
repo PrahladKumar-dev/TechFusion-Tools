@@ -1,31 +1,25 @@
 
 <!doctype html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-
   <title>TechFusion Tools | Admin</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link
-    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
-    rel="stylesheet"
-  >
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="admin.css">
 </head>
 
 <body>
-
   <main class="admin-shell">
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    <!-- LOGIN SECTION -->
+    <!-- LOGIN -->
     <section id="login" class="login-card">
 
       <a href="index.html" class="back">← Back to Website</a>
@@ -37,130 +31,121 @@
       </div>
 
       <span class="kicker">ADMIN PANEL</span>
-
       <h1>Product Manager</h1>
-
-      <p>Manage your custom products quickly and clearly.</p>
+      <p>Manage your products and categories.</p>
 
       <form id="loginForm">
+        <input id="user" required placeholder="Username" autocomplete="username">
 
-        <input
-          id="user"
-          required
-          placeholder="Username"
-          autocomplete="username"
-        >
-
-        <input
-          id="pass"
-          required
-          type="password"
-          placeholder="Password"
-          autocomplete="current-password"
-        >
+        <input id="pass" required type="password" placeholder="Password" autocomplete="current-password">
 
         <button type="submit">LOGIN →</button>
 
         <small class="hint">
-          Sign in using the admin credentials configured in server/.env.
+          Sign in using your configured admin credentials.
         </small>
-
       </form>
-
     </section>
 
 
-    <!-- DASHBOARD SECTION -->
+    <!-- DASHBOARD -->
     <section id="dashboard" class="hidden">
 
       <header class="admin-head">
-
         <div>
           <a href="index.html" class="back">← Website</a>
-
           <span class="kicker">CATALOG CONTROL</span>
-
           <h1>Products</h1>
         </div>
 
         <div class="head-actions">
-
           <span id="count" class="count">0 products</span>
+          <button id="logout" class="ghost" type="button">Logout</button>
+        </div>
+      </header>
 
-          <button id="logout" class="ghost" type="button">
-            Logout
-          </button>
 
+      <!-- CATEGORY MANAGER -->
+      <section class="card category-card">
+
+        <div class="card-title">
+          <div>
+            <span class="kicker">CATALOG SETTINGS</span>
+            <h2>Manage Categories</h2>
+          </div>
+          <span class="step blue">00</span>
         </div>
 
-      </header>
+        <form id="categoryForm" class="category-form">
+
+          <input type="hidden" id="categoryEditId">
+
+          <label>
+            Category Name
+            <input
+              id="newCategoryName"
+              required
+              maxlength="80"
+              placeholder="e.g. Measuring Instruments"
+            >
+          </label>
+
+          <div class="category-form-actions">
+            <button id="categorySaveButton" class="save" type="submit">
+              ADD CATEGORY
+            </button>
+
+            <button id="categoryCancelButton" class="ghost" type="button">
+              CLEAR
+            </button>
+          </div>
+
+        </form>
+
+        <div id="categoryList" class="category-list"></div>
+
+        <small class="hint">
+          Categories are saved in MongoDB and appear automatically in the product form.
+        </small>
+
+      </section>
 
 
       <div class="admin-grid">
 
-        <!-- ADD / EDIT PRODUCT FORM -->
+        <!-- PRODUCT FORM -->
         <form id="productForm" class="card form-card">
 
           <div class="card-title">
-
             <div>
               <span class="kicker">PRODUCT</span>
               <h2 id="formTitle">Add Product</h2>
             </div>
-
             <span class="step">01</span>
-
           </div>
 
-
           <input type="hidden" id="editId">
-
 
           <div class="form-grid">
 
             <label>
               Model
-
-              <input
-                id="model"
-                required
-                placeholder="e.g. HAKKO 936"
-              >
+              <input id="model" required placeholder="e.g. HAKKO 936">
             </label>
-
 
             <label>
               Title
-
-              <input
-                id="title"
-                required
-                placeholder="e.g. Analog Soldering Station - 60W"
-              >
+              <input id="title" required placeholder="e.g. Analog Soldering Station - 60W">
             </label>
-
 
             <label>
               Category
-
-              <select id="category">
-
-                <option>Soldering Solutions</option>
-                <option>SMD Rework Solutions</option>
-                <option>2-in-1 Stations</option>
-                <option>Electronics Repair Tools</option>
-                <option>Industrial Tools & Equipment</option>
-                <option>ESD Solutions</option>
-                <option>Inspection & Magnification</option>
-
+              <select id="category" required>
+                <option value="">Loading categories...</option>
               </select>
-
             </label>
 
-
-            <!-- MULTIPLE PRODUCT IMAGES -->
             <label class="wide">
-
               Product Images (Maximum 4)
 
               <input
@@ -175,15 +160,8 @@
                 At least one image is required for new products.
               </small>
 
-              <!-- IMAGE PREVIEW AREA -->
-              <div
-                id="imagePreview"
-                class="image-preview"
-                aria-live="polite"
-              ></div>
-
+              <div id="imagePreview" class="image-preview"></div>
             </label>
-
 
             <label class="wide">
               Description
@@ -193,48 +171,29 @@
                 rows="3"
                 placeholder="Short product description..."
               ></textarea>
-
             </label>
 
-
             <label class="wide">
-
               Specifications
-
               <small>One per line</small>
 
               <textarea
                 id="specs"
                 rows="5"
-                placeholder="60W
-200°C–480°C
-24V AC
-Ceramic heater"
+                placeholder="60W&#10;200°C–480°C&#10;24V AC&#10;Ceramic heater"
               ></textarea>
-
             </label>
 
           </div>
 
-
           <div class="form-actions">
-
-            <button
-              class="save"
-              id="saveButton"
-              type="submit"
-            >
+            <button class="save" id="saveButton" type="submit">
               SAVE PRODUCT
             </button>
 
-            <button
-              type="button"
-              id="clearFormButton"
-              class="ghost"
-            >
+            <button type="button" id="clearFormButton" class="ghost">
               CLEAR
             </button>
-
           </div>
 
         </form>
@@ -244,14 +203,11 @@ Ceramic heater"
         <section class="card products-card">
 
           <div class="card-title">
-
             <div>
               <span class="kicker">YOUR ADDITIONS</span>
               <h2 id="listTitle">All Products</h2>
             </div>
-
             <span class="step blue">02</span>
-
           </div>
 
           <div id="list" class="list"></div>
@@ -259,14 +215,9 @@ Ceramic heater"
         </section>
 
       </div>
-
     </section>
-
   </main>
 
-
   <script src="admin.js" defer></script>
-
 </body>
-
 </html>
