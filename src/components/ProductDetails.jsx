@@ -11,22 +11,33 @@ export default function ProductDetails() {
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [activeImage, setActiveImage] = useState(0);
   const [reviewName, setReviewName] = useState("");
   const [reviewRating, setReviewRating] = useState("5");
   const [reviewText, setReviewText] = useState("");
   const [reviews, setReviews] = useState([]);
 
-  // Load products from Render backend
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
 
+    const timeout = setTimeout(() => {
+      controller.abort();
+    }, 20000);
+
     const loadProducts = async () => {
+      setLoading(true);
+      setLoadError("");
+
       try {
-        const response = await fetch(`${API_BASE}/products`);
+        const response = await fetch(`${API_BASE}/products`, {
+          signal: controller.signal,
+          cache: "no-store",
+        });
 
         if (!response.ok) {
-          throw new Error("Product API unavailable");
+          throw new Error(`Server error: ${response.status}`);
         }
 
         const data = await response.json();
@@ -37,16 +48,28 @@ export default function ProductDetails() {
             ? data.products
             : [];
 
-        if (isMounted) {
-          setProducts(productList);
+        if (!isMounted) return;
+
+        setProducts(productList);
+
+        if (productList.length === 0) {
+          setLoadError("No products are currently available.");
         }
       } catch (error) {
+        if (!isMounted) return;
+
         console.error("Products loading error:", error);
 
-        if (isMounted) {
-          setProducts([]);
-        }
+        setProducts([]);
+
+        setLoadError(
+          error.name === "AbortError"
+            ? "The server is taking too long to respond. Please try again."
+            : "Unable to connect to the product server. Please try again."
+        );
       } finally {
+        clearTimeout(timeout);
+
         if (isMounted) {
           setLoading(false);
         }
@@ -57,27 +80,26 @@ export default function ProductDetails() {
 
     return () => {
       isMounted = false;
+      clearTimeout(timeout);
+      controller.abort();
     };
   }, []);
 
-  // Find product by ID
   const product = products.find(
     (item) => String(item.id) === String(productId)
   );
 
-  // Reset gallery and reviews when product changes
   useEffect(() => {
     setActiveImage(0);
     setReviews([]);
   }, [productId]);
 
-  // Convert image paths into correct URLs
   const imagePath = (path) => {
     if (!path || typeof path !== "string") return "";
 
     const cleanPath = path.trim();
 
-    if (/^(https?:|data:image)/i.test(cleanPath)) {
+    if (/^(https?:|data:image|blob:)/i.test(cleanPath)) {
       return cleanPath;
     }
 
@@ -97,7 +119,6 @@ export default function ProductDetails() {
       : `/${cleanPath}`;
   };
 
-  // Prefer gallery images, then use the main image as fallback
   const images = product
     ? [
         ...(Array.isArray(product.images) ? product.images : []),
@@ -114,7 +135,6 @@ export default function ProductDetails() {
         .slice(0, 5)
     : [];
 
-  // Submit customer review
   const submitReview = (event) => {
     event.preventDefault();
 
@@ -135,7 +155,6 @@ export default function ProductDetails() {
     setReviewText("");
   };
 
-  // WhatsApp quotation
   const quote = () => {
     if (!product) return;
 
@@ -156,11 +175,27 @@ export default function ProductDetails() {
     );
   }
 
-  if (!product) {
+  if (loadError || !product) {
     return (
       <section className="product-detail-status">
-        <h2>Product not found</h2>
+        <h2>
+          {loadError ? "Unable to load product" : "Product not found"}
+        </h2>
+
+        <p>
+          {loadError ||
+            "This product may have been removed or its link may be incorrect."}
+        </p>
+
         <Link to="/#products">Back to products</Link>
+
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          style={{ marginLeft: "12px" }}
+        >
+          Try Again
+        </button>
       </section>
     );
   }
@@ -168,7 +203,6 @@ export default function ProductDetails() {
   return (
     <main className="product-detail-page">
       <div className="product-detail-container">
-
         <nav className="product-breadcrumb">
           <Link to="/">Home</Link>
           <span>/</span>
@@ -178,8 +212,6 @@ export default function ProductDetails() {
         </nav>
 
         <section className="product-detail-layout">
-
-          {/* Product Gallery */}
           <div className="product-gallery">
             <div className="product-gallery-main">
               {images.length > 0 ? (
@@ -188,10 +220,6 @@ export default function ProductDetails() {
                   src={imagePath(images[activeImage])}
                   alt={product.model}
                   onError={(event) => {
-                    console.error(
-                      "Product image failed:",
-                      event.currentTarget.src
-                    );
                     event.currentTarget.style.visibility = "hidden";
                   }}
                 />
@@ -224,7 +252,6 @@ export default function ProductDetails() {
             )}
           </div>
 
-          {/* Product Information */}
           <div className="product-detail-info">
             <span className="product-detail-category">
               {product.category}
@@ -273,7 +300,6 @@ export default function ProductDetails() {
           </div>
         </section>
 
-        {/* Customer Reviews */}
         <section className="product-reviews">
           <div>
             <span className="section-eyebrow">
@@ -370,7 +396,6 @@ export default function ProductDetails() {
         >
           ← Back to all products
         </Link>
-
       </div>
     </main>
   );
