@@ -24,16 +24,24 @@ export default function Header() {
   const handleNavigation = (section) => {
     closeMobileMenu();
 
+    // Navigate to home if currently on another page.
     if (location.pathname !== "/") {
-      navigate("/", { state: { scrollToSection: section } });
+      navigate("/", {
+        state: { scrollToSection: section },
+      });
       return;
     }
 
+    // Home section: scroll to top.
     if (section === "home") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
       return;
     }
 
+    // Scroll to the requested section.
     const element = document.getElementById(section);
 
     if (element) {
@@ -46,14 +54,33 @@ export default function Header() {
     }
   };
 
+  // Logo always takes the visitor to the homepage.
+  const handleLogoClick = (event) => {
+    event.preventDefault();
+    closeMobileMenu();
+
+    if (location.pathname !== "/") {
+      navigate("/", {
+        state: { scrollToSection: "home" },
+      });
+    } else {
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+    }
+  };
+
   return (
     <header className="site-header">
       <div className="nav-wrap">
+
+        {/* Brand Logo */}
         <Link
           className="brand-animated"
           to="/"
           aria-label="TechFusion Tools home"
-          onClick={() => handleNavigation("home")}
+          onClick={handleLogoClick}
         >
           <span className="brand-emblem">
             <img
@@ -79,9 +106,12 @@ export default function Header() {
             />
           </span>
 
-          <span className="sr-only">TechFusion Tools</span>
+          <span className="sr-only">
+            TechFusion Tools
+          </span>
         </Link>
 
+        {/* Desktop Navigation */}
         <nav
           className={`desktop-nav ${menuOpen ? "nav-open" : ""}`}
           aria-label="Main navigation"
@@ -98,15 +128,19 @@ export default function Header() {
           ))}
         </nav>
 
+        {/* Mobile Menu Button */}
         <button
           className="mobile-menu"
           type="button"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-label={
+            menuOpen ? "Close navigation" : "Open navigation"
+          }
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? "✕" : "☰"}
         </button>
+
       </div>
     </header>
   );
