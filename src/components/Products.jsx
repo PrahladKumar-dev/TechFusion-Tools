@@ -34,7 +34,6 @@ const resolveImage = (image) => {
     return cleanImage;
   }
 
-  // Render backend uploaded images
   if (cleanImage.startsWith("/uploads/")) {
     return `${BACKEND_URL}${cleanImage}`;
   }
@@ -43,12 +42,27 @@ const resolveImage = (image) => {
     return `${BACKEND_URL}/${cleanImage}`;
   }
 
-  // Other absolute paths
   if (cleanImage.startsWith("/")) {
     return cleanImage;
   }
 
   return `/${cleanImage}`;
+};
+
+// Get the product's own image, not another product's image.
+const getProductImage = (product) => {
+  const candidates = [
+    product?.image,
+    ...(Array.isArray(product?.images) ? product.images : []),
+  ];
+
+  const validImages = candidates
+    .filter((image) => typeof image === "string" && image.trim())
+    .map((image) => image.trim());
+
+  return validImages.length > 0
+    ? resolveImage(validImages[0])
+    : "/assets/products/p05.jpg";
 };
 
 async function getProducts() {
@@ -109,7 +123,10 @@ export default function Products({
             setApiNotice(true);
           }
         } catch (fallbackError) {
-          console.error("Static catalogue loading error:", fallbackError);
+          console.error(
+            "Static catalogue loading error:",
+            fallbackError
+          );
 
           if (!cancelled) {
             setProducts([]);
@@ -145,7 +162,9 @@ export default function Products({
     if (!selectedCategory) return;
 
     setFilter(
-      filters.includes(selectedCategory) ? selectedCategory : "All"
+      filters.includes(selectedCategory)
+        ? selectedCategory
+        : "All"
     );
 
     onCategoryConsumed?.();
@@ -231,7 +250,9 @@ export default function Products({
               key={item}
               type="button"
               className={
-                filter === item ? "filter-pill active" : "filter-pill"
+                filter === item
+                  ? "filter-pill active"
+                  : "filter-pill"
               }
               onClick={() => setFilter(item)}
             >
@@ -259,7 +280,8 @@ export default function Products({
             <article className="product-card" key={product.id}>
               <div className="product-media">
                 <img
-                  src={resolveImage(product.image)}
+                  key={`${product.id}-${getProductImage(product)}`}
+                  src={getProductImage(product)}
                   alt={product.model || product.title || "Product"}
                   loading="lazy"
                   onError={(event) => {
