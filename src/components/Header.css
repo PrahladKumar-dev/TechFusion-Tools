@@ -848,42 +848,25 @@
     z-index: 1002;
   }
 }
-
-/* Small logo spacing adjustment */
 .brand-wordmark {
-  left: 48px !important;
+  left: 43px !important;
 }
 
 .brand-tools {
-  left: 80px !important;
+  left: 76px !important;
 }
 
 @media (max-width: 1150px) {
-  .brand-wordmark {
-    left: 44px !important;
-  }
-
-  .brand-tools {
-    left: 74px !important;
-  }
+  .brand-wordmark { left: 40px !important; }
+  .brand-tools { left: 70px !important; }
 }
 
 @media (max-width: 900px) {
-  .brand-wordmark {
-    left: 42px !important;
-  }
-
-  .brand-tools {
-    left: 70px !important;
-  }
+  .brand-wordmark { left: 37px !important; }
+  .brand-tools { left: 65px !important; }
 }
 
 @media (max-width: 420px) {
-  .brand-wordmark {
-    left: 39px !important;
-  }
-
-  .brand-tools {
-    left: 66px !important;
-  }
+  .brand-wordmark { left: 35px !important; }
+  .brand-tools { left: 62px !important; }
 }
