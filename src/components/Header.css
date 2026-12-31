@@ -848,3 +848,119 @@
     z-index: 1002;
   }
 }
+
+/* =========================================
+   FINAL TECHFUSION LOGO SPACING FIX
+========================================= */
+
+/* Desktop logo */
+.brand-animated {
+  flex: 0 0 220px !important;
+  width: 220px !important;
+  height: 61px !important;
+  overflow: visible !important;
+  position: relative;
+}
+
+.brand-emblem {
+  left: 0 !important;
+  top: 2px !important;
+  width: 65px !important;
+  height: 57px !important;
+}
+
+.brand-wordmark {
+  left: 72px !important;
+  top: 13px !important;
+  width: 145px !important;
+  height: 29px !important;
+}
+
+.brand-tools {
+  left: 105px !important;
+  top: 38px !important;
+  width: 90px !important;
+  height: 17px !important;
+}
+
+/* Laptop */
+@media (max-width: 1150px) {
+  .brand-animated {
+    flex-basis: 200px !important;
+    width: 200px !important;
+  }
+
+  .brand-emblem {
+    width: 60px !important;
+    height: 54px !important;
+  }
+
+  .brand-wordmark {
+    left: 65px !important;
+    top: 14px !important;
+    width: 132px !important;
+    height: 27px !important;
+  }
+
+  .brand-tools {
+    left: 95px !important;
+    top: 37px !important;
+    width: 82px !important;
+    height: 16px !important;
+  }
+}
+
+/* Mobile */
+@media (max-width: 900px) {
+  .brand-animated {
+    flex-basis: 195px !important;
+    width: 195px !important;
+    height: 58px !important;
+  }
+
+  .brand-emblem {
+    width: 57px !important;
+    height: 52px !important;
+  }
+
+  .brand-wordmark {
+    left: 62px !important;
+    top: 14px !important;
+    width: 130px !important;
+    height: 26px !important;
+  }
+
+  .brand-tools {
+    left: 91px !important;
+    top: 35px !important;
+    width: 82px !important;
+    height: 16px !important;
+  }
+}
+
+/* Small mobile */
+@media (max-width: 420px) {
+  .brand-animated {
+    flex-basis: 180px !important;
+    width: 180px !important;
+  }
+
+  .brand-emblem {
+    width: 53px !important;
+    height: 49px !important;
+  }
+
+  .brand-wordmark {
+    left: 57px !important;
+    top: 14px !important;
+    width: 120px !important;
+    height: 25px !important;
+  }
+
+  .brand-tools {
+    left: 84px !important;
+    top: 34px !important;
+    width: 76px !important;
+    height: 15px !important;
+  }
+}
