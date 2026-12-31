@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import "./ProductDetails.css";
 
@@ -10,7 +10,6 @@ export default function ProductDetails() {
   const { productId } = useParams();
   const location = useLocation();
 
-  // Product already loaded on the listing page
   const initialProduct =
     location.state?.product &&
     String(location.state.product.id) === String(productId)
@@ -21,19 +20,26 @@ export default function ProductDetails() {
   const [loading, setLoading] = useState(!initialProduct);
   const [loadError, setLoadError] = useState("");
   const [activeImage, setActiveImage] = useState(0);
+
   const [reviewName, setReviewName] = useState("");
   const [reviewRating, setReviewRating] = useState("5");
   const [reviewText, setReviewText] = useState("");
   const [reviews, setReviews] = useState([]);
 
+  // Always open the product details page from the top.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [productId, location.key]);
+
+  // Load product details.
   useEffect(() => {
     let active = true;
 
-    // Already have the product: no need to wait for another API request.
     if (initialProduct) {
       setProduct(initialProduct);
       setLoading(false);
       setLoadError("");
+
       return () => {
         active = false;
       };
@@ -48,9 +54,7 @@ export default function ProductDetails() {
       try {
         const response = await fetch(
           `${API_BASE}/products/${encodeURIComponent(productId)}`,
-          {
-            signal: controller.signal,
-          }
+          { signal: controller.signal }
         );
 
         if (!response.ok) {
@@ -81,13 +85,18 @@ export default function ProductDetails() {
       active = false;
       controller.abort();
     };
-  }, [productId]);
+  }, [productId, initialProduct]);
 
+  // Reset gallery and reviews when product changes.
   useEffect(() => {
     setActiveImage(0);
     setReviews([]);
+    setReviewName("");
+    setReviewRating("5");
+    setReviewText("");
   }, [productId]);
 
+  // Convert backend image paths into usable URLs.
   const imagePath = (path) => {
     if (!path || typeof path !== "string") return "";
 
@@ -107,6 +116,7 @@ export default function ProductDetails() {
     return cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
   };
 
+  // Support multiple product images.
   const images = product
     ? [
         ...(Array.isArray(product.images) ? product.images : []),
@@ -117,6 +127,7 @@ export default function ProductDetails() {
         .slice(0, 5)
     : [];
 
+  // Submit customer review.
   const submitReview = (event) => {
     event.preventDefault();
 
@@ -137,6 +148,7 @@ export default function ProductDetails() {
     setReviewText("");
   };
 
+  // WhatsApp enquiry.
   const quote = () => {
     if (!product) return;
 
@@ -150,17 +162,23 @@ export default function ProductDetails() {
   };
 
   if (loading) {
-    return null;
+    return (
+      <main className="product-detail-status">
+        <p>Loading product details...</p>
+      </main>
+    );
   }
 
   if (loadError || !product) {
     return (
       <section className="product-detail-status">
         <h2>{loadError ? "Unable to load product" : "Product not found"}</h2>
+
         <p>
           {loadError ||
             "This product may have been removed or its link may be incorrect."}
         </p>
+
         <Link to="/#products">Back to products</Link>
       </section>
     );
@@ -169,6 +187,8 @@ export default function ProductDetails() {
   return (
     <main className="product-detail-page">
       <div className="product-detail-container">
+
+        {/* Breadcrumb */}
         <nav className="product-breadcrumb">
           <Link to="/">Home</Link>
           <span>/</span>
@@ -177,7 +197,10 @@ export default function ProductDetails() {
           <span>{product.model}</span>
         </nav>
 
+        {/* Product information */}
         <section className="product-detail-layout">
+
+          {/* Product gallery */}
           <div className="product-gallery">
             <div className="product-gallery-main">
               {images.length > 0 ? (
@@ -199,13 +222,13 @@ export default function ProductDetails() {
                 {images.map((image, index) => (
                   <button
                     key={`${image}-${index}`}
+                    type="button"
                     className={
                       activeImage === index
                         ? "product-gallery-thumb active"
                         : "product-gallery-thumb"
                     }
                     onClick={() => setActiveImage(index)}
-                    type="button"
                     aria-label={`View product image ${index + 1}`}
                   >
                     <img src={imagePath(image)} alt="" />
@@ -215,13 +238,17 @@ export default function ProductDetails() {
             )}
           </div>
 
+          {/* Product details */}
           <div className="product-detail-info">
             <span className="product-detail-category">
               {product.category}
             </span>
 
             <h1>{product.model}</h1>
-            <p className="product-detail-subtitle">{product.title}</p>
+
+            <p className="product-detail-subtitle">
+              {product.title}
+            </p>
 
             <div className="product-detail-rating">
               <span>★★★★★</span>
@@ -257,19 +284,28 @@ export default function ProductDetails() {
           </div>
         </section>
 
+        {/* Customer reviews */}
         <section className="product-reviews">
           <div>
-            <span className="section-eyebrow">CUSTOMER FEEDBACK</span>
+            <span className="section-eyebrow">
+              CUSTOMER FEEDBACK
+            </span>
+
             <h2>Reviews & Comments</h2>
+
             <p className="product-reviews-note">
               Share your experience with this product.
               Reviews submitted here are currently visible only in this session.
             </p>
           </div>
 
-          <form className="product-review-form" onSubmit={submitReview}>
+          <form
+            className="product-review-form"
+            onSubmit={submitReview}
+          >
             <label>
               Your name
+
               <input
                 value={reviewName}
                 onChange={(event) => setReviewName(event.target.value)}
@@ -280,6 +316,7 @@ export default function ProductDetails() {
 
             <label>
               Rating
+
               <select
                 value={reviewRating}
                 onChange={(event) => setReviewRating(event.target.value)}
@@ -294,6 +331,7 @@ export default function ProductDetails() {
 
             <label>
               Your review
+
               <textarea
                 value={reviewText}
                 onChange={(event) => setReviewText(event.target.value)}
@@ -303,7 +341,10 @@ export default function ProductDetails() {
               />
             </label>
 
-            <button className="product-detail-quote" type="submit">
+            <button
+              className="product-detail-quote"
+              type="submit"
+            >
               Submit Review
             </button>
           </form>
@@ -313,11 +354,15 @@ export default function ProductDetails() {
               <p>No reviews submitted in this session yet.</p>
             ) : (
               reviews.map((review) => (
-                <article key={review.id} className="product-review-item">
+                <article
+                  key={review.id}
+                  className="product-review-item"
+                >
                   <div className="product-review-heading">
                     <strong>{review.name}</strong>
                     <span>{"★".repeat(review.rating)}</span>
                   </div>
+
                   <p>{review.text}</p>
                 </article>
               ))
@@ -328,6 +373,7 @@ export default function ProductDetails() {
         <Link className="product-back-link" to="/#products">
           ← Back to all products
         </Link>
+
       </div>
     </main>
   );
