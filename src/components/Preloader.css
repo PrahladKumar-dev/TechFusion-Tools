@@ -203,11 +203,10 @@
     animation: preloaderFadeOut 0.2s ease 0.2s forwards;
   }
 }
-/* Reduce gap between emblem and TechFusion text */
 .preloader-logo {
   gap: 0 !important;
 }
 
 .preloader-wordmark {
-  margin-left: -8px;
+  margin-left: -13px !important;
 }
