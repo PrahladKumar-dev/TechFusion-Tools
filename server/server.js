@@ -12,8 +12,10 @@ const bcrypt = require('bcryptjs');
 const connectDB = require('./config/db');
 const Admin = require('./models/Admin');
 const Product = require('./models/Product');
+
 const authRoutes = require('./routes/authRoutes');
 const productRoutes = require('./routes/productRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
@@ -31,6 +33,7 @@ const allowedOrigins = [
 
 app.disable('x-powered-by');
 
+// Security
 app.use(
   helmet({
     crossOriginResourcePolicy: {
@@ -39,11 +42,10 @@ app.use(
   })
 );
 
-// CORS configuration
+// CORS
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests without an Origin header (health checks, etc.)
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
@@ -78,7 +80,13 @@ const loginLimiter = rateLimit({
 
 // API routes
 app.use('/api/auth/login', loginLimiter);
+
 app.use('/api/auth', authRoutes);
+
+// Category API
+app.use('/api/categories', categoryRoutes);
+
+// Product API
 app.use('/api/products', productRoutes);
 
 // Health check
@@ -93,7 +101,10 @@ app.get('/api/health', (_req, res) => {
 app.use((err, _req, res, _next) => {
   console.error(err);
 
-  if (err.message && err.message.startsWith('CORS blocked origin:')) {
+  if (
+    err.message &&
+    err.message.startsWith('CORS blocked origin:')
+  ) {
     return res.status(403).json({
       message: 'This website is not allowed to access the API.'
     });
@@ -110,7 +121,7 @@ app.use((err, _req, res, _next) => {
 
   if (err.code === 11000) {
     return res.status(409).json({
-      message: 'A product with this identifier already exists.'
+      message: 'A record with this identifier already exists.'
     });
   }
 
@@ -125,7 +136,9 @@ async function seedAdmin() {
     process.env.ADMIN_USERNAME || ''
   ).trim().toLowerCase();
 
-  const password = String(process.env.ADMIN_PASSWORD || '');
+  const password = String(
+    process.env.ADMIN_PASSWORD || ''
+  );
 
   if (!username || password.length < 12) {
     throw new Error(
@@ -202,6 +215,7 @@ async function start() {
     }
 
     await connectDB();
+
     await seedAdmin();
     await seedProducts();
 
