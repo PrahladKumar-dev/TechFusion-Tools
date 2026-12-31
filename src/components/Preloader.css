@@ -9,7 +9,7 @@
   justify-content: center;
   overflow: hidden;
   background: linear-gradient(135deg, #fffdfb, #fff5eb, #ffffff);
-  animation: preloaderFadeOut 0.55s ease 1.65s forwards;
+  animation: preloaderFadeOut 0.25s ease 0.55s forwards;
 }
 
 /* Animated circular rings */
@@ -23,21 +23,21 @@
 .preloader-ring-one {
   width: 390px;
   height: 390px;
-  animation: ringPulse 3s ease-in-out infinite;
+  animation: ringPulse 1.5s ease-in-out infinite;
 }
 
 .preloader-ring-two {
   width: 540px;
   height: 540px;
   border-color: rgba(20, 39, 63, 0.09);
-  animation: ringPulse 3s ease-in-out 0.4s infinite;
+  animation: ringPulse 1.5s ease-in-out 0.1s infinite;
 }
 
 .preloader-ring-three {
   width: 700px;
   height: 700px;
   border-color: rgba(255, 101, 14, 0.08);
-  animation: ringPulse 3s ease-in-out 0.8s infinite;
+  animation: ringPulse 1.5s ease-in-out 0.2s infinite;
 }
 
 /* Logo */
@@ -48,7 +48,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  animation: logoEntrance 1s cubic-bezier(.2,.8,.2,1) both;
+  animation: logoEntrance 0.35s ease-out both;
 }
 
 .preloader-emblem {
@@ -96,7 +96,7 @@
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #ff9a42, #ff5900);
-  animation: loadingProgress 1.3s ease-in-out infinite;
+  animation: loadingProgress 0.55s ease-in-out infinite;
 }
 
 .preloader-caption {
@@ -107,15 +107,15 @@
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 3px;
-  animation: captionFade 1.2s ease both;
+  animation: captionFade 0.3s ease both;
 }
 
 /* Animations */
 @keyframes logoEntrance {
   from {
     opacity: 0;
-    transform: scale(0.82) translateY(15px);
-    filter: blur(8px);
+    transform: scale(0.92) translateY(5px);
+    filter: blur(2px);
   }
   to {
     opacity: 1;
@@ -157,6 +157,7 @@
   }
 }
 
+/* Mobile */
 @media (max-width: 600px) {
   .preloader-emblem {
     width: 75px;
@@ -199,7 +200,6 @@
   }
 
   .site-preloader {
-    animation-duration: 0.2s;
-    animation-delay: 1s;
+    animation: preloaderFadeOut 0.2s ease 0.2s forwards;
   }
 }
